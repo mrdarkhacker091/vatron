@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Satron Lite — Watch, Create, Live, Earn</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- SPLASH -->
+  <div id="screen-splash" class="screen">
+    <div class="splash-logo">
+      <svg viewBox="0 0 48 48" width="110" height="110">
+        <defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#25F4EE"/><stop offset="50%" stop-color="#FE2C55"/><stop offset="100%" stop-color="#000"/></linearGradient></defs>
+        <path fill="url(#tg)" d="M34 8c2 4 3 8 3 12h5c0-5-1-10-4-14l-4 2zm-6 2c.5 3 1 6 1 9h5c0-4-.5-7-1.5-11L28 10zM18 22c0-6 2-11 6-15l-3-3C15 9 12 15 12 22c0 9 5 14 12 16v-5c-4-1-6-5-6-11z"/>
+        <circle cx="30" cy="30" r="10" fill="#FE2C55"/>
+        <path fill="#fff" d="M27 25v10l9-5-9-5z"/>
+      </svg>
+    </div>
+    <div class="splash-title">Satron<span>Lite</span></div>
+    <div class="splash-tag">Watch · Create · Live · Earn</div>
+    <div class="splash-load"><i></i></div>
+  </div>
+
+  <!-- AUTH -->
+  <div id="screen-auth" class="screen hidden">
+    <div class="auth-wrap" id="view-login">
+      <div class="auth-h">Log in</div>
+      <div class="auth-sub">Welcome back to Satron Lite</div>
+      <div class="field"><label>Email</label><i data-lucide="mail" class="fi"></i><input id="li-email" type="email" placeholder="Email address" /></div>
+      <div class="field"><label>Password</label><i data-lucide="lock" class="fi"></i><input id="li-pass" type="password" placeholder="Password" /></div>
+      <label class="agree"><input type="checkbox" id="li-agree" /><span>I agree to the <b>Terms of Service</b>, <b>Privacy Policy</b> and <b>Community Guidelines</b></span></label>
+      <button class="btn-pink" onclick="doLogin()">Log in</button>
+      <div class="auth-foot">New here? <span class="link" onclick="showSignup()">Create Account</span></div>
+    </div>
+    <div class="auth-wrap hidden" id="view-signup">
+      <button class="auth-back" onclick="showLogin()"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button>
+      <div class="auth-h">Create Account</div>
+      <div class="auth-sub">Join Satron Lite today 👑</div>
+      <div class="field"><label>Email Address</label><i data-lucide="mail" class="fi"></i><input id="su-email" type="email" placeholder="Email" /></div>
+      <div class="field"><label>Full Name</label><i data-lucide="user" class="fi"></i><input id="su-name" type="text" placeholder="Full name" /></div>
+      <div class="field"><label>Username</label><i data-lucide="at-sign" class="fi"></i><input id="su-user" type="text" placeholder="Username" /></div>
+      <div class="field"><label>Phone Number</label><i data-lucide="phone" class="fi"></i><input id="su-phone" type="tel" placeholder="Phone number" /></div>
+      <div class="field"><label>Password</label><i data-lucide="lock" class="fi"></i><input id="su-pass" type="password" placeholder="Password" /></div>
+      <div class="field"><label>Security Question</label><i data-lucide="shield-question" class="fi"></i>
+        <select id="su-sq"><option value="">Select a question</option><option value="pet">Name of first pet?</option><option value="school">Primary school name?</option><option value="city">City you were born?</option><option value="food">Favourite food?</option></select>
+      </div>
+      <div class="field"><label>Your Answer</label><i data-lucide="key" class="fi"></i><input id="su-sa" type="text" placeholder="Answer" /></div>
+      <label class="agree"><input type="checkbox" id="su-agree" /><span>I agree to the <b>Terms of Service</b>, <b>Privacy Policy</b> and <b>Community Guidelines</b></span></label>
+      <button class="btn-pink" onclick="doSignup()">Create Account</button>
+      <div class="auth-foot">Already have an account? <span class="link" onclick="showLogin()">Log in</span></div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="screen-main" class="screen hidden">
+    <div class="top-tabs">
+      <span onclick="setTab('following')" id="tab-following">Following</span>
+      <span class="on" onclick="setTab('foryou')" id="tab-foryou">For You</span>
+      <span onclick="setTab('explore')" id="tab-explore">Explore</span>
+    </div>
+    <div class="top-right">
+      <button class="icon-round" onclick="showSearch()"><i data-lucide="search" style="width:18px;height:18px"></i></button>
+      <button class="icon-round" onclick="showInbox()"><i data-lucide="bell" style="width:18px;height:18px"></i><span class="badge-dot" id="notif-badge" style="display:none">0</span></button>
+    </div>
+    <div id="feed"></div>
+    <nav class="bnav">
+      <button class="on" onclick="goHome()" id="nav-home"><i data-lucide="home"></i>Home</button>
+      <button onclick="showFriends()" id="nav-friends"><i data-lucide="users"></i>Friends</button>
+      <button onclick="showCreate()"><div class="create-btn"><i data-lucide="plus"></i></div></button>
+      <button onclick="showInbox()" id="nav-inbox"><i data-lucide="message-square"></i>Inbox</button>
+      <button onclick="showProfile()" id="nav-profile"><i data-lucide="user"></i>Profile</button>
+    </nav>
+  </div>
+
+  <!-- PROFILE PAGE -->
+  <div id="page-profile" class="page hidden">
+    <div class="page-h"><button class="back" onclick="closePage()"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button><h2 id="prof-title">Profile</h2>
+      <button class="icon-round" onclick="showSettings()"><i data-lucide="menu" style="width:18px;height:18px"></i></button>
+    </div>
+    <div class="page-body" id="profile-body"></div>
+  </div>
+
+  <!-- COINS -->
+  <div id="page-coins" class="page hidden">
+    <div class="page-h"><button class="back" onclick="closePage()"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button><h2>Coins</h2></div>
+    <div class="page-body">
+      <div class="coin-bal">
+        <div class="amt"><span style="font-size:28px">🪙</span> <span id="coin-amt">0</span></div>
+        <p class="muted fs12 mt8">Recharge Coins</p>
+      </div>
+      <div class="coin-grid" id="coin-packs"></div>
+      <p class="muted fs12" style="padding:0 14px 8px">⭐ Get Stars</p>
+      <div class="coin-grid" id="star-packs"></div>
+      <div style="padding:14px"><button class="btn-pink" onclick="buyViaDM()">✈ Go to DM to Buy</button></div>
+    </div>
+  </div>
+
+  <!-- NFT MARKET -->
+  <div id="page-nft" class="page hidden">
+    <div class="page-h"><button class="back" onclick="closePage()"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button><h2>NFT Marketplace</h2></div>
+    <div class="pills"><button class="on" onclick="nftFilter('all',this)">All</button><button onclick="nftFilter('premium',this)">Premium</button><button onclick="nftFilter('limited',this)">Limited</button><button onclick="nftFilter('live',this)">Live</button></div>
+    <div class="page-body" style="padding:0"><div class="nft-grid" id="nft-grid"></div></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="page-settings" class="page hidden">
+    <div class="page-h"><button class="back" onclick="closePage()"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button><h2>Settings</h2></div>
+    <div class="page-body" id="settings-body"></div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="page-admin" class="page hidden">
+    <div class="page-h"><button class="back" onclick="closePage()"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button><h2>👑 Admin Panel</h2></div>
+    <div class="page-body" id="admin-body"></div>
+  </div>
+
+  <!-- LIVE -->
+  <div id="page-live" class="page hidden">
+    <div class="live-stage" id="live-stage">
+      <video id="live-cam" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#0a0510"></video>
+      <div class="bg" id="live-bg" style="pointer-events:none"></div>
+      <div class="gift-overlay" id="gift-overlay"></div>
+      <div class="live-top">
+        <div>
+          <span class="live-badge"><i data-lucide="radio" style="width:10px;height:10px"></i> LIVE</span>
+          <span class="live-viewers" id="live-viewers">0</span>
+          <span id="live-host-name" style="margin-left:8px;font-size:12px;font-weight:600"></span>
+        </div>
+        <button class="icon-round" onclick="endLive()"><i data-lucide="x" style="width:18px;height:18px"></i></button>
+      </div>
+      <div id="live-perm" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:4;text-align:center;padding:20px;background:#000c;border-radius:16px;max-width:280px" class="hidden">
+        <p style="font-size:14px;margin-bottom:12px">Allow <b>Camera</b> & <b>Microphone</b> so others can see and hear you.</p>
+        <button class="btn-pink" onclick="requestLiveMedia()">Allow & Go Live</button>
+      </div>
+      <div class="live-chat" id="live-chat"></div>
+      <div class="live-bar">
+        <input id="live-msg" placeholder="Say something..." onkeydown="if(event.key==='Enter')sendLiveChat()" />
+        <button onclick="toggleGifts()"><i data-lucide="gift" style="width:18px;height:18px"></i></button>
+        <button onclick="toggleGifts()"><i data-lucide="star" style="width:18px;height:18px"></i></button>
+        <button onclick="shareLive()"><i data-lucide="share-2" style="width:18px;height:18px"></i></button>
+      </div>
+      <div id="gift-panel" class="gift-panel hidden">
+        <h3>Send a Gift</h3>
+        <div class="gifts" id="gifts-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INBOX / CHAT -->
+  <div id="page-inbox" class="page hidden">
+    <div class="page-h"><button class="back" onclick="closePage()"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button><h2>Inbox</h2></div>
+    <div class="page-body chat-list" id="inbox-list"></div>
+  </div>
+  <div id="page-dm" class="page hidden">
+    <div class="page-h"><button class="back" onclick="showInbox()"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button><h2 id="dm-title">Chat</h2>
+      <button class="icon-round" onclick="toggleGiftsDM()"><i data-lucide="gift" style="width:16px;height:16px"></i></button>
+    </div>
+    <div class="dm-msgs" id="dm-msgs"></div>
+    <div id="dm-attach-preview" class="hidden" style="padding:6px 12px;background:#0a0a0a;font-size:12px;color:#aaa"></div>
+    <div id="dm-rec-bar" class="hidden" style="padding:8px 12px;background:#1a0a10;color:#FE2C55;font-size:12px;font-weight:600;text-align:center">● Recording… release to send</div>
+    <div class="dm-input">
+      <button type="button" onclick="document.getElementById('dm-file').click()" style="background:none;border:none;color:#fff;width:36px;height:36px;display:flex;align-items:center;justify-content:center"><i data-lucide="plus" style="width:20px;height:20px"></i></button>
+      <input type="file" id="dm-file" accept="image/*,video/*,.pdf,.doc,.docx,.txt,audio/*" class="hidden" onchange="onDMFile(event)" />
+      <button type="button" id="dm-mic" class="rec-btn" style="background:none;border:none;color:#fff;width:36px;height:36px;display:flex;align-items:center;justify-content:center"
+        onmousedown="startVoiceRec('dm')" onmouseup="stopVoiceRec()" onmouseleave="stopVoiceRec()"
+        ontouchstart="event.preventDefault();startVoiceRec('dm')" ontouchend="event.preventDefault();stopVoiceRec()">
+        <i data-lucide="mic" style="width:18px;height:18px"></i>
+      </button>
+      <input id="dm-in" placeholder="Message..." onkeydown="if(event.key==='Enter')sendDM()" />
+      <button class="btn-sm btn-follow" onclick="sendDM()">Send</button>
+    </div>
+  </div>
+
+  <!-- CREATE -->
+  <div id="page-create" class="page hidden">
+    <div class="page-h"><button class="back" onclick="closePage()"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button><h2>Create</h2></div>
+    <div class="page-body">
+      <div class="admin-grid" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="admin-tile" onclick="startLive()"><i data-lucide="radio"></i><p>Go Live</p></div>
+        <div class="admin-tile" onclick="document.getElementById('cr-file').click()"><i data-lucide="image"></i><p>Photo</p></div>
+        <div class="admin-tile" onclick="document.getElementById('cr-file').click()"><i data-lucide="video"></i><p>Video</p></div>
+      </div>
+      <input type="file" id="cr-file" accept="image/*,video/*" capture="environment" class="hidden" onchange="onCreateFile(event)" />
+      <div id="cr-preview-wrap" class="hidden" style="margin-top:12px">
+        <video id="cr-preview-vid" class="up-preview hidden" controls playsinline></video>
+        <img id="cr-preview-img" class="up-preview hidden" alt="preview" />
+      </div>
+      <div class="up-zone" id="cr-zone" onclick="document.getElementById('cr-file').click()">
+        <i data-lucide="upload" style="width:28px;height:28px;color:#FE2C55"></i>
+        <p>Tap to choose photo or video from gallery</p>
+      </div>
+      <div class="field"><label>Caption / Text</label><textarea id="cr-cap" rows="3" placeholder="Write a caption or text post..." style="width:100%;padding:12px;border-radius:12px;border:1px solid #2a2a2a;resize:none;outline:none"></textarea></div>
+      <button class="btn-pink mt8" onclick="postVideo()">Post</button>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div id="page-search" class="page hidden">
+    <div class="page-h"><button class="back" onclick="closePage()"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button><h2>Search</h2></div>
+    <div class="search-box">
+      <div class="search-wrap">
+        <i data-lucide="search"></i>
+        <input id="search-in" placeholder="Search users & videos" oninput="runSearch()" autofocus />
+      </div>
+    </div>
+    <div class="page-body" id="search-results"></div>
+  </div>
+
+  <!-- SETTINGS DETAIL -->
+  <div id="page-set-detail" class="page hidden">
+    <div class="page-h"><button class="back" onclick="showSettings()"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button><h2 id="set-detail-title">Settings</h2></div>
+    <div class="page-body" id="set-detail-body"></div>
+  </div>
+
+  <!-- REPORTS (admin) -->
+  <div id="page-reports" class="page hidden">
+    <div class="page-h"><button class="back" onclick="showAdmin()"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button><h2>Reports</h2></div>
+    <div class="page-body" id="reports-body"></div>
+  </div>
+
+  <!-- USERS MANAGE -->
+  <div id="page-users" class="page hidden">
+    <div class="page-h"><button class="back" onclick="showAdmin()"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button><h2>Users</h2></div>
+    <div class="page-body" id="users-body"></div>
+  </div>
+
+  <!-- COMMENTS SHEET -->
+  <div id="sheet-comments" class="hidden" style="position:absolute;inset:0;z-index:70;background:#000c">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-h"><h3 id="cmt-count">Comments</h3><button class="icon-round" onclick="closeComments()"><i data-lucide="x" style="width:16px;height:16px"></i></button></div>
+      <div class="sheet-body" id="cmt-list"></div>
+      <div id="cmt-rec-bar" class="hidden" style="padding:8px 12px;background:#1a0a10;color:#FE2C55;font-size:12px;font-weight:600;text-align:center">● Recording… release to send</div>
+      <div class="sheet-input">
+        <button onclick="document.getElementById('cmt-img').click()"><i data-lucide="plus" style="width:20px;height:20px"></i></button>
+        <input type="file" id="cmt-img" accept="image/*" class="hidden" onchange="onCmtImg(event)" />
+        <button type="button" id="cmt-mic" class="rec-btn" style="background:none;border:none;color:#fff;width:36px;height:36px;display:flex;align-items:center;justify-content:center"
+          onmousedown="startVoiceRec('cmt')" onmouseup="stopVoiceRec()" onmouseleave="stopVoiceRec()"
+          ontouchstart="event.preventDefault();startVoiceRec('cmt')" ontouchend="event.preventDefault();stopVoiceRec()">
+          <i data-lucide="mic" style="width:18px;height:18px"></i>
+        </button>
+        <input id="cmt-in" placeholder="Add comment..." onkeydown="if(event.key==='Enter')postComment()" />
+        <button onclick="postComment()" style="color:#FE2C55;font-weight:700;font-size:13px">Post</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GIFT PICKER MODAL (chat + live) -->
+  <div id="modal-gifts" class="modal hidden" onclick="if(event.target===this)closeGiftModal()">
+    <div class="box">
+      <h3>Choose a gift</h3>
+      <p class="muted fs12 mb8">Coins: <span id="gift-bal">0</span></p>
+      <div class="gifts" id="modal-gifts-list"></div>
+    </div>
+  </div>
+
+</div>
+<div id="toast"></div>
+<script src="js/app.js"></script>
+</body>
+</html>
