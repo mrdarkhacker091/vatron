@@ -138,7 +138,22 @@ function doLogin(){
   showMain();
 }
 
-function logout(){user=null;localStorage.removeItem("sl_session");document.getElementById("screen-main").classList.add("hidden");document.getElementById("screen-auth").classList.remove("hidden");showLogin();}
+function logout(){
+  try{ if(typeof endLive==="function" && (liveHost||liveStream||livePeer)){ try{endLive();}catch(e){} } }catch(e){}
+  user=null; dmWith=null; liveHost=null;
+  localStorage.removeItem("sl_session");
+  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+  document.getElementById("sheet-comments")?.classList.add("hidden");
+  document.getElementById("modal-gifts")?.classList.add("hidden");
+  document.getElementById("lp-menu")?.classList.add("hidden");
+  document.getElementById("screen-main")?.classList.add("hidden");
+  document.getElementById("screen-splash")?.classList.add("hidden");
+  const auth=document.getElementById("screen-auth");
+  if(auth){ auth.classList.remove("hidden"); auth.style.display=""; }
+  showLogin();
+  toast("Logged out");
+  icons();
+}
 
 function showMain(){
   document.getElementById("screen-splash").classList.add("hidden");
@@ -785,85 +800,228 @@ function postVideo(){
 /* ========== SETTINGS ========== */
 function showSettings(){
   openPage("page-settings");
-  document.getElementById("settings-body").innerHTML=`
+  const body=document.getElementById("settings-body");
+  if(!body) return;
+  body.innerHTML=`
     <div class="set-list">
-      <div class="set-item" onclick="showProfile()"><img src="${user.avatar}" style="width:40px;height:40px;border-radius:50%;object-fit:cover"/><span><b>${esc(user.fullName)}</b><br><small class="muted">@${esc(user.username)}</small></span><i data-lucide="chevron-right" class="arr"></i></div>
-      <div class="set-item" onclick="openSet('account')"><i data-lucide="user"></i><span>Account</span><i data-lucide="chevron-right" class="arr"></i></div>
-      <div class="set-item" onclick="openSet('privacy')"><i data-lucide="lock"></i><span>Privacy</span><i data-lucide="chevron-right" class="arr"></i></div>
-      <div class="set-item" onclick="openSet('security')"><i data-lucide="shield"></i><span>Security</span><i data-lucide="chevron-right" class="arr"></i></div>
-      <div class="set-item" onclick="openSet('notifs')"><i data-lucide="bell"></i><span>Notifications</span><i data-lucide="chevron-right" class="arr"></i></div>
-      <div class="set-item" onclick="openSet('live')"><i data-lucide="radio"></i><span>Live Settings</span><i data-lucide="chevron-right" class="arr"></i></div>
+      <div class="set-item" onclick="showProfile()">
+        <img src="${user.avatar}" style="width:40px;height:40px;border-radius:50%;object-fit:cover" onerror="this.src='https://i.pravatar.cc/80?u=x'"/>
+        <span><b>${esc(user.fullName)}</b><br><small class="muted">@${esc(user.username)}</small></span>
+        <i data-lucide="chevron-right" class="arr"></i>
+      </div>
+      <p class="fs11 muted" style="padding:12px 16px 4px">Account</p>
+      <div class="set-item" data-set="account"><i data-lucide="user"></i><span>Account</span><i data-lucide="chevron-right" class="arr"></i></div>
+      <div class="set-item" data-set="privacy"><i data-lucide="lock"></i><span>Privacy</span><i data-lucide="chevron-right" class="arr"></i></div>
+      <div class="set-item" data-set="security"><i data-lucide="shield"></i><span>Security</span><i data-lucide="chevron-right" class="arr"></i></div>
       <div class="set-item" onclick="showCoins()"><i data-lucide="coins"></i><span>Balance & Coins</span><i data-lucide="chevron-right" class="arr"></i></div>
+      <p class="fs11 muted" style="padding:12px 16px 4px">Content & activity</p>
+      <div class="set-item" data-set="notifs"><i data-lucide="bell"></i><span>Notifications</span><i data-lucide="chevron-right" class="arr"></i></div>
+      <div class="set-item" data-set="live"><i data-lucide="radio"></i><span>Live</span><i data-lucide="chevron-right" class="arr"></i></div>
+      <div class="set-item" data-set="creator"><i data-lucide="sparkles"></i><span>Creator tools</span><i data-lucide="chevron-right" class="arr"></i></div>
       <div class="set-item" onclick="showNFT()"><i data-lucide="gem"></i><span>NFT Marketplace</span><i data-lucide="chevron-right" class="arr"></i></div>
-      <div class="set-item" onclick="openSet('creator')"><i data-lucide="sparkles"></i><span>Creator Tools</span><i data-lucide="chevron-right" class="arr"></i></div>
-      <div class="set-item" onclick="reportProblem()"><i data-lucide="flag"></i><span>Report a Problem</span><i data-lucide="chevron-right" class="arr"></i></div>
+      <div class="set-item" data-set="content"><i data-lucide="sliders-horizontal"></i><span>Content preferences</span><i data-lucide="chevron-right" class="arr"></i></div>
+      <div class="set-item" data-set="playback"><i data-lucide="play"></i><span>Playback</span><i data-lucide="chevron-right" class="arr"></i></div>
+      <p class="fs11 muted" style="padding:12px 16px 4px">Cache & cellular</p>
+      <div class="set-item" data-set="cache"><i data-lucide="trash-2"></i><span>Free up space</span><i data-lucide="chevron-right" class="arr"></i></div>
+      <div class="set-item" data-set="language"><i data-lucide="languages"></i><span>Language</span><i data-lucide="chevron-right" class="arr"></i></div>
+      <div class="set-item" data-set="accessibility"><i data-lucide="accessibility"></i><span>Accessibility</span><i data-lucide="chevron-right" class="arr"></i></div>
+      <p class="fs11 muted" style="padding:12px 16px 4px">Support</p>
+      <div class="set-item" onclick="reportProblem()"><i data-lucide="flag"></i><span>Report a problem</span><i data-lucide="chevron-right" class="arr"></i></div>
       ${isOwner(user)?`<div class="set-item" onclick="showAdmin()"><i data-lucide="crown"></i><span>Admin Panel</span><i data-lucide="chevron-right" class="arr"></i></div>`:""}
-      <div class="set-item" onclick="openSet('about')"><i data-lucide="info"></i><span>About Satron Lite</span><i data-lucide="chevron-right" class="arr"></i></div>
+      <div class="set-item" data-set="about"><i data-lucide="info"></i><span>About Satron Lite</span><i data-lucide="chevron-right" class="arr"></i></div>
     </div>
-    <div class="set-logout" onclick="logout()">Log Out</div>
+    <button type="button" class="set-logout btn-ghost" style="border:1px solid #FE2C55;color:#FE2C55;margin:16px;width:calc(100% - 32px)" onclick="logout()">Log Out</button>
   `;
+  // bind data-set clicks (more reliable than inline openSet quotes)
+  body.querySelectorAll("[data-set]").forEach(el=>{
+    el.addEventListener("click",()=>openSet(el.getAttribute("data-set")));
+  });
   icons();
 }
+
 function openSet(section){
+  if(!user){ toast("Login first"); return; }
   openPage("page-set-detail");
-  const titles={account:"Account",privacy:"Privacy",security:"Security",notifs:"Notifications",live:"Live Settings",creator:"Creator Tools",about:"About Satron Lite"};
-  document.getElementById("set-detail-title").textContent=titles[section]||"Settings";
+  const titles={
+    account:"Account", privacy:"Privacy", security:"Security", notifs:"Notifications",
+    live:"Live Settings", creator:"Creator Tools", about:"About Satron Lite",
+    content:"Content preferences", playback:"Playback", cache:"Free up space",
+    language:"App language", accessibility:"Accessibility"
+  };
+  const titleEl=document.getElementById("set-detail-title");
+  if(titleEl) titleEl.textContent=titles[section]||"Settings";
   const body=document.getElementById("set-detail-body");
+  if(!body){ toast("Settings page missing"); return; }
+
   if(section==="account"){
-    body.innerHTML=`<div class="set-section"><h4>Your account</h4><div class="set-card">
-      <div class="set-row"><span>Full name</span><input id="ed-name" value="${esc(user.fullName)}"/></div>
-      <div class="set-row"><span>Username</span><input id="ed-user" value="${esc(user.username)}"/></div>
-      <div class="set-row"><span>Bio</span><input id="ed-bio" value="${esc(user.bio||"")}"/></div>
-      <div class="set-row"><span>Phone</span><input id="ed-phone" value="${esc(user.phone||"")}"/></div>
-      <div class="set-row"><span>Email</span><span class="muted fs12">${esc(user.email)}</span></div>
-    </div>
-    <div class="set-card"><div class="set-row"><span>Profile photo</span><button class="btn-sm btn-out" onclick="document.getElementById('ed-av').click()">Change</button>
-    <input type="file" id="ed-av" accept="image/*" class="hidden" onchange="changeAvatar(event)"/></div></div>
-    <button class="btn-pink" onclick="saveAccount()">Save changes</button></div>`;
-  } else if(section==="privacy"){
-    body.innerHTML=`<div class="set-section"><h4>Privacy</h4><div class="set-card">
-      <div class="set-row"><span>Private account</span><label class="switch"><input type="checkbox" id="pr-private" ${user.privateAcc?"checked":""} onchange="user.privateAcc=this.checked;saveU(user)"/><span></span></label></div>
-      <div class="set-row"><span>Suggest account to others</span><label class="switch"><input type="checkbox" checked onchange="toast('Updated')"/><span></span></label></div>
-      <div class="set-row"><span>Who can comment</span><span class="muted fs12">Everyone</span></div>
-      <div class="set-row"><span>Who can duet / stitch</span><span class="muted fs12">Everyone</span></div>
-      <div class="set-row"><span>Activity status</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
+    body.innerHTML=`
+      <div class="set-section">
+        <h4>Account information</h4>
+        <div class="set-card">
+          <div class="set-row"><span>Full name</span><input id="ed-name" value="${esc(user.fullName||"")}"/></div>
+          <div class="set-row"><span>Username</span><input id="ed-user" value="${esc(user.username||"")}"/></div>
+          <div class="set-row"><span>Bio</span><input id="ed-bio" value="${esc(user.bio||"")}"/></div>
+          <div class="set-row"><span>Phone</span><input id="ed-phone" value="${esc(user.phone||"")}"/></div>
+          <div class="set-row"><span>Email</span><span class="muted fs12">${esc(user.email||"")}</span></div>
+        </div>
+        <h4>Profile photo</h4>
+        <div class="set-card">
+          <div class="set-row">
+            <img src="${user.avatar||""}" style="width:48px;height:48px;border-radius:50%;object-fit:cover" onerror="this.src='https://i.pravatar.cc/80?u=x'"/>
+            <button type="button" class="btn-sm btn-out" id="btn-change-av">Change</button>
+            <input type="file" id="ed-av" accept="image/*" class="hidden"/>
+          </div>
+        </div>
+        <button type="button" class="btn-pink" id="btn-save-acc">Save changes</button>
+      </div>`;
+    setTimeout(()=>{
+      document.getElementById("btn-change-av")?.addEventListener("click",()=>document.getElementById("ed-av").click());
+      document.getElementById("ed-av")?.addEventListener("change",changeAvatar);
+      document.getElementById("btn-save-acc")?.addEventListener("click",saveAccount);
+    },0);
+  }
+  else if(section==="privacy"){
+    body.innerHTML=`
+      <div class="set-section">
+        <h4>Discoverability</h4>
+        <div class="set-card">
+          <div class="set-row"><span>Private account</span><label class="switch"><input type="checkbox" id="pr-private" ${user.privateAcc?"checked":""}/><span></span></label></div>
+          <div class="set-row"><span>Suggest your account to others</span><label class="switch"><input type="checkbox" id="pr-suggest" checked/><span></span></label></div>
+        </div>
+        <h4>Interactions</h4>
+        <div class="set-card">
+          <div class="set-row"><span>Who can comment</span><select id="pr-comment" style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:8px;padding:6px 10px;color:#fff"><option>Everyone</option><option>Friends</option><option>No one</option></select></div>
+          <div class="set-row"><span>Who can send messages</span><select style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:8px;padding:6px 10px;color:#fff"><option>Everyone</option><option>Friends</option><option>No one</option></select></div>
+          <div class="set-row"><span>Activity status</span><label class="switch"><input type="checkbox" id="pr-activity" checked/><span></span></label></div>
+          <div class="set-row"><span>Liked videos</span><select style="background:#1a1a1a;border:1px solid #2a2a2a;border-radius:8px;padding:6px 10px;color:#fff"><option>Only me</option><option>Friends</option></select></div>
+        </div>
+        <button type="button" class="btn-pink" id="btn-save-privacy">Save privacy</button>
+      </div>`;
+    setTimeout(()=>{
+      document.getElementById("btn-save-privacy")?.addEventListener("click",()=>{
+        user.privateAcc=!!document.getElementById("pr-private")?.checked;
+        saveU(user); toast("Privacy saved");
+      });
+    },0);
+  }
+  else if(section==="security"){
+    body.innerHTML=`
+      <div class="set-section">
+        <h4>Password</h4>
+        <div class="set-card">
+          <div class="set-row"><span>Change password</span></div>
+          <div class="set-row"><input id="ed-pass" type="password" placeholder="New password" style="width:100%;text-align:left"/></div>
+          <div class="set-row"><input id="ed-pass2" type="password" placeholder="Confirm password" style="width:100%;text-align:left"/></div>
+        </div>
+        <button type="button" class="btn-pink" id="btn-pass">Update password</button>
+        <h4 style="margin-top:16px">Security question</h4>
+        <div class="set-card">
+          <div class="set-row"><span>Question</span><span class="muted fs12">${esc(user.securityQ||"Not set")}</span></div>
+          <div class="set-row"><span>Used for</span><span class="muted fs12">Password recovery</span></div>
+        </div>
+        <h4 style="margin-top:16px">Login</h4>
+        <div class="set-card">
+          <div class="set-row"><span>Save login info</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
+        </div>
+      </div>`;
+    setTimeout(()=>{
+      document.getElementById("btn-pass")?.addEventListener("click",()=>{
+        const p=val("ed-pass"), p2=val("ed-pass2");
+        if(!p||p.length<4) return toast("Password too short");
+        if(p!==p2) return toast("Passwords do not match");
+        user.password=p; saveU(user); toast("Password updated");
+      });
+    },0);
+  }
+  else if(section==="notifs"){
+    body.innerHTML=`
+      <div class="set-section">
+        <h4>Push notifications</h4>
+        <div class="set-card">
+          <div class="set-row"><span>Likes</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
+          <div class="set-row"><span>Comments</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
+          <div class="set-row"><span>New followers</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
+          <div class="set-row"><span>Mentions</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
+          <div class="set-row"><span>Messages</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
+          <div class="set-row"><span>Live</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
+          <div class="set-row"><span>Posts from following</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
+        </div>
+        <button type="button" class="btn-pink" onclick="toast('Notification preferences saved')">Save</button>
+      </div>`;
+  }
+  else if(section==="live"){
+    body.innerHTML=`
+      <div class="set-section">
+        <h4>Live requirements</h4>
+        <div class="set-card">
+          <div class="set-row"><span>Followers needed</span><span>1,000</span></div>
+          <div class="set-row"><span>Your followers</span><span>${fmt(user.followers||0)}</span></div>
+          <div class="set-row"><span>Eligible to go LIVE</span><span>${(user.followers||0)>=1000||isOwner(user)?"Yes":"Not yet"}</span></div>
+        </div>
+        <h4>Live options</h4>
+        <div class="set-card">
+          <div class="set-row"><span>Allow gifts</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
+          <div class="set-row"><span>Allow comments</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
+          <div class="set-row"><span>Camera & mic access</span><span class="muted fs12">Asked when you go live</span></div>
+        </div>
+        <button type="button" class="btn-pink" onclick="startLive()">Go LIVE</button>
+      </div>`;
+  }
+  else if(section==="creator"){
+    body.innerHTML=`
+      <div class="set-section">
+        <h4>Creator tools</h4>
+        <div class="set-card">
+          <div class="set-row"><span>Creator mode</span><label class="switch"><input type="checkbox" ${(user.followers||0)>=1000?"checked":""}/><span></span></label></div>
+          <div class="set-row"><span>Total likes</span><span>${fmt(user.likes||0)}</span></div>
+          <div class="set-row"><span>Followers</span><span>${fmt(user.followers||0)}</span></div>
+        </div>
+        <button type="button" class="btn-pink" onclick="showCreate()">Create content</button>
+        <button type="button" class="btn-ghost" style="margin-top:10px" onclick="showCoins()">Balance & Coins</button>
+      </div>`;
+  }
+  else if(section==="content"){
+    body.innerHTML=`<div class="set-section"><h4>Content preferences</h4><div class="set-card">
+      <div class="set-row"><span>Restricted mode</span><label class="switch"><input type="checkbox"/><span></span></label></div>
+      <div class="set-row"><span>Filter keywords</span><span class="muted fs12">Off</span></div>
     </div></div>`;
-  } else if(section==="security"){
-    body.innerHTML=`<div class="set-section"><h4>Security</h4><div class="set-card">
-      <div class="set-row"><span>Change password</span></div>
-      <div class="set-row"><input id="ed-pass" type="password" placeholder="New password" style="width:100%;text-align:left"/></div>
-      <div class="set-row"><span>Security question</span><span class="muted fs12">${esc(user.securityQ||"—")}</span></div>
-    </div><button class="btn-pink" onclick="changePass()">Update password</button></div>`;
-  } else if(section==="notifs"){
-    body.innerHTML=`<div class="set-section"><h4>Notifications</h4><div class="set-card">
-      <div class="set-row"><span>Likes</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
-      <div class="set-row"><span>Comments</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
-      <div class="set-row"><span>New followers</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
-      <div class="set-row"><span>Messages</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
-      <div class="set-row"><span>Live</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
+  }
+  else if(section==="playback"){
+    body.innerHTML=`<div class="set-section"><h4>Playback</h4><div class="set-card">
+      <div class="set-row"><span>Auto-scroll</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
+      <div class="set-row"><span>Default quality</span><span class="muted fs12">Auto</span></div>
+      <div class="set-row"><span>Data saver</span><label class="switch"><input type="checkbox"/><span></span></label></div>
     </div></div>`;
-  } else if(section==="live"){
-    body.innerHTML=`<div class="set-section"><h4>Live</h4><div class="set-card">
-      <div class="set-row"><span>Followers needed</span><span>1,000</span></div>
-      <div class="set-row"><span>Your followers</span><span>${fmt(user.followers||0)}</span></div>
-      <div class="set-row"><span>Allow gifts</span><label class="switch"><input type="checkbox" checked/><span></span></label></div>
+  }
+  else if(section==="cache"){
+    body.innerHTML=`<div class="set-section"><h4>Storage</h4><div class="set-card">
+      <div class="set-row"><span>Cached media</span><span class="muted fs12">Local device</span></div>
     </div>
-    <button class="btn-pink" onclick="startLive()">Go LIVE</button></div>`;
-  } else if(section==="creator"){
-    body.innerHTML=`<div class="set-section"><h4>Creator</h4><div class="set-card">
-      <div class="set-row"><span>Creator mode</span><label class="switch"><input type="checkbox" ${user.followers>=1000?"checked":""}/><span></span></label></div>
-      <div class="set-row"><span>Analytics</span><span class="muted fs12">Views · Likes · Shares</span></div>
-    </div>
-    <button class="btn-pink" onclick="showCreate()">Create content</button></div>`;
-  } else {
-    body.innerHTML=`<div class="set-section" style="text-align:center;padding-top:40px">
-      <div style="font-size:28px;font-weight:800">Satron<span style="color:#FE2C55">Lite</span></div>
-      <p class="muted fs12 mt8">Version 1.0.0</p>
-      <p class="fs12" style="margin-top:16px;color:#aaa;line-height:1.5">Watch · Create · Live · Earn<br>© Satron Lite</p>
-    </div>`;
+    <button type="button" class="btn-pink" onclick="toast('Cache cleared on this device')">Free up space</button></div>`;
+  }
+  else if(section==="language"){
+    body.innerHTML=`<div class="set-section"><h4>Language</h4><div class="set-card">
+      <div class="set-row"><span>App language</span><span>English</span></div>
+    </div></div>`;
+  }
+  else if(section==="accessibility"){
+    body.innerHTML=`<div class="set-section"><h4>Accessibility</h4><div class="set-card">
+      <div class="set-row"><span>Larger text</span><label class="switch"><input type="checkbox"/><span></span></label></div>
+      <div class="set-row"><span>Reduce motion</span><label class="switch"><input type="checkbox"/><span></span></label></div>
+    </div></div>`;
+  }
+  else {
+    body.innerHTML=`
+      <div class="set-section" style="text-align:center;padding-top:40px">
+        <div style="font-size:28px;font-weight:800">Satron<span style="color:#FE2C55">Lite</span></div>
+        <p class="muted fs12 mt8">Version 1.0.0</p>
+        <p class="fs12" style="margin-top:16px;color:#aaa;line-height:1.5">Watch · Create · Live · Earn<br>© Satron Lite</p>
+        <p class="muted fs11" style="margin-top:24px">Support: emmytech633@gmail.com</p>
+      </div>`;
   }
   icons();
 }
+
 function saveAccount(){
   user.fullName=val("ed-name")||user.fullName;
   user.username=(val("ed-user")||user.username).replace(/[^a-zA-Z0-9_]/g,"");
