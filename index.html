@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#000000" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Satron Lite — Watch, Create, Live, Earn</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -36,7 +38,7 @@
       <div class="field"><label>Password</label><i data-lucide="lock" class="fi"></i><input id="li-pass" type="password" placeholder="Password" /></div>
       <label class="agree"><input type="checkbox" id="li-agree" /><span>I agree to the <b>Terms of Service</b>, <b>Privacy Policy</b> and <b>Community Guidelines</b></span></label>
       <button class="btn-pink" onclick="doLogin()">Log in</button>
-      <div class="auth-foot">New here? <span class="link" onclick="showSignup()">Create Account</span></div>
+      <div class="auth-foot">New here? <span class="link" onclick="showSignup()">Create Account</span><br><span class="link" onclick="showForgotPassword()" style="font-size:12px">Forgot password?</span></div>
     </div>
     <div class="auth-wrap hidden" id="view-signup">
       <button class="auth-back" onclick="showLogin()"><i data-lucide="arrow-left" style="width:16px;height:16px"></i></button>
@@ -186,7 +188,7 @@
         <div class="admin-tile" onclick="document.getElementById('cr-file').click()"><i data-lucide="image"></i><p>Photo</p></div>
         <div class="admin-tile" onclick="document.getElementById('cr-file').click()"><i data-lucide="video"></i><p>Video</p></div>
       </div>
-      <input type="file" id="cr-file" accept="image/*,video/*" capture="environment" class="hidden" onchange="onCreateFile(event)" />
+      <input type="file" id="cr-file" accept="image/*,video/*" multiple class="hidden" onchange="onCreateFile(event)" />
       <div id="cr-preview-wrap" class="hidden" style="margin-top:12px">
         <video id="cr-preview-vid" class="up-preview hidden" controls playsinline></video>
         <img id="cr-preview-img" class="up-preview hidden" alt="preview" />
@@ -196,6 +198,7 @@
         <p>Tap to choose photo or video from gallery</p>
       </div>
       <div class="field"><label>Caption / Text</label><textarea id="cr-cap" rows="3" placeholder="Write a caption or text post..." style="width:100%;padding:12px;border-radius:12px;border:1px solid #2a2a2a;resize:none;outline:none"></textarea></div>
+      <button class="btn-ghost mt8" type="button" onclick="searchMusic()">🎵 Add music</button>
       <button class="btn-pink mt8" onclick="postVideo()">Post</button>
     </div>
   </div>

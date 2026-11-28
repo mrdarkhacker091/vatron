@@ -61,8 +61,8 @@ const STAR_PACKS = [
   {stars:100,price:"$0.99"},{stars:500,price:"$4.99"},{stars:1000,price:"$9.99"}
 ];
 
-const FAKE_NAMES = ["Kwame_GH","AmaBeauty","TundeFlex","Zainab_22","KofiPlays","NanaAdwoa","RichKing","Blessing_01","TechKing","Sisi_Queen","YawBaba","EfuaGlow","Chinedu_X","AishaStar","MensahLive","KojoFire","AbenaRose","SamueL_GH","Princess_A","DarkoTV","Luna_Vibe","Chief_Ace","MimiCodes","PrinceKay","GhanaGirl","IceMan_99","SweetAma","BossLady","FlexGod","NiiMan"];
-const FAKE_COMMENTS = ["🔥🔥🔥","This is fire!","Gorgeous 😍","Yesss queen","Literal goals","How?? 😱","Satron Lite forever","Need this energy","W video","Legend 🔥","Too clean","Drop the sound","I'm obsessed","Followed rn","More of this!","Real one 💯","Can't stop watching","Vibes on 100","Who else here?","Masterpiece"];
+const FAKE_NAMES = ["Kwame_GH","AmaBeauty","TundeFlex","Zainab_22","KofiPlays","NanaAdwoa","RichKing","Blessing_01","TechKing","Sisi_Queen","YawBaba","EfuaGlow","Chinedu_X","AishaStar","MensahLive","KojoFire","AbenaRose","SamueL_GH","Princess_A","DarkoTV","Luna_Vibe","Chief_Ace","MimiCodes","PrinceKay","GhanaGirl","IceMan_99","SweetAma","BossLady","FlexGod","NiiMan","AmaSerwaa","KofiMensah","AdwoaK","YawFire","AkosuaB","EboKing","AfiaStar","KojoBlack","MaameT","NanaYaa","Sarpong_X","Delali_GH","EsiQueen","Fiifi_Live","GiftyRose","Hugo_Ace","IvyGlow","Joojo_TV","Karen_GH","LeoFlex","Mabel_22","NanaKwame","Obaapa","PapaJazz","RitaVibes","Selorm_K","TinaGold","UncleKay","Vera_x","Wiz_GH","XenaHot","Yuri_B","ZackPlay"];
+const FAKE_COMMENTS = ["🔥🔥🔥","This is fire!","Gorgeous 😍","Yesss queen","Literal goals","How?? 😱","Satron Lite forever","Need this energy","W video","Legend 🔥","Too clean","Drop the sound","I'm obsessed","Followed rn","More of this!","Real one 💯","Can't stop watching","Vibes on 100","Who else here?","Masterpiece","Slay 💅","So pretty","Rate 10/10","Bookmark this","Daily watch","Queen behavior","Insane content","Keep posting","Algorithm push","Went viral for a reason","This edit though","Sound on 🔊","POV perfection","Main character","No cap","Facts only","Respect 🙌","New favorite","Send this to the group","I need the fit","Where is this?","Teaching the app","Clean shot","Mood forever","Saved already","Replay x10","Certified banger","Top tier","Underrated","Push this higher"];
 
 /* ========== SEED ========== */
 function seed(){
@@ -72,35 +72,93 @@ function seed(){
       username:i?"SarahD":"EmmyTech", phone:"050000000"+i, securityQ:"pet", securityA:"satron",
       avatar:"https://i.pravatar.cc/150?u="+email, bio:i?"Co-owner · Dream Big 👑":"Owner · Satron Lite 🚀",
       followers:500000000, following:120, likes:900000000000, coins:9999999, stars:999999,
-      nfts:["crown","lion","dragon"], verified:true, role:"owner", banCount:0, banned:false, banUntil:null,
+      nfts:["crown","lion","dragon"], verified:true, role:"owner", banCount:0, banned:false, banUntil:null, autoViews:true,
       createdAt:Date.now()-864e5*30
     }));
     S("users", owners);
   }
   if(!L("videos")){
-    const owners = L("users").filter(u=>u.role==="owner");
-    const vids=[];
-    owners.forEach(o=>{
-      for(let i=0;i<4;i++){
-        const views=20000+Math.floor(Math.random()*180000);
-        const likes=20000+Math.floor(Math.random()*views*0.6);
-        vids.push({
-          id:"v"+o.id+i, userId:o.id, username:o.username, avatar:o.avatar, verified:true,
-          caption:["Good vibes only ✨","Satron Lite lifestyle 👑","Living the dream 🔥","#ForYou #Viral"][i],
-          sound:"original sound - "+o.username, url:"", views, likes, comments:likes/8|0, shares:likes/15|0, saves:likes/20|0,
-          createdAt:Date.now()-i*3600000, autoGrow:true
-        });
-      }
-    });
-    S("videos", vids);
+    // No seeded videos — owners/users only see content after they post
+    S("videos", []);
   }
+  if(!L("friends")) S("friends",{});
+  if(!L("blocks")) S("blocks",{});
+  if(!L("banReviews")) S("banReviews",[]);
   if(!L("comments")) S("comments",{});
   if(!L("chats")) S("chats",{});
   if(!L("reports")) S("reports",[]);
   if(!L("notifs")) S("notifs",[]);
   if(!L("lives")) S("lives",[]);
   if(!L("follows")) S("follows",{});
+  if(!L("siteConfig")) S("siteConfig",{ gmail:"", gmailPass:"" });
+  // Queen_Bella creator account — auto posts hot images
+  const us=L("users",[]);
+  if(!us.find(u=>u.username==="Queen_Bella")){
+    us.push({
+      id:"queen_bella", email:"queen.bella@satron.lite", password:"queen123",
+      fullName:"Queen Bella", username:"Queen_Bella", phone:"0500000999",
+      securityQ:"pet", securityA:"rose",
+      avatar:"https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=400&h=400&fit=crop",
+      bio:"Living my best life 💕 Satron Lite Queen 👑 Dream Big 🔥",
+      followers:1200000, following:342, likes:254700000, coins:50000, stars:5000,
+      nfts:["crown","lion"], verified:true, role:"creator", banCount:0, banned:false,
+      autoViews:true, createdAt:Date.now()-864e5*60
+    });
+    S("users", us);
+  }
+  if(!L("queenPics")){
+    S("queenPics", [
+      "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=800&h=1200&fit=crop",
+      "https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&h=1200&fit=crop",
+      "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?w=800&h=1200&fit=crop",
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=800&h=1200&fit=crop",
+      "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?w=800&h=1200&fit=crop",
+      "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=800&h=1200&fit=crop",
+      "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=800&h=1200&fit=crop",
+      "https://images.unsplash.com/photo-1464863979621-258859e62245?w=800&h=1200&fit=crop"
+    ]);
+  }
 }
+
+function getConfig(){ return L("siteConfig",{ gmail:"", gmailPass:"" }); }
+function saveConfig(c){ S("siteConfig", c); }
+
+function queenAutoPost(){
+  const queen=getUsers().find(u=>u.username==="Queen_Bella"); if(!queen)return;
+  const pics=L("queenPics",[]); if(!pics.length)return;
+  const img=pics[Math.floor(Math.random()*pics.length)];
+  const caps=["Good vibes only ✨","Feeling myself 💕","#ForYou #Viral","Queen energy 👑","Hot night 🔥","Satron Lite life"];
+  const v={
+    id:"vqueen"+Date.now(), userId:queen.id, username:queen.username, avatar:queen.avatar, verified:true,
+    caption:caps[Math.floor(Math.random()*caps.length)]+" #Queen_Bella",
+    sound:"original sound - Queen_Bella", url:null, image:img, mediaType:"image",
+    views:20000+Math.random()*40000|0, likes:15000+Math.random()*30000|0,
+    comments:500+Math.random()*2000|0, shares:200+Math.random()*800|0, saves:100+Math.random()*400|0,
+    createdAt:Date.now(), autoGrow:true, slowGrow:false
+  };
+  const vids=L("videos",[]); vids.unshift(v); S("videos",vids);
+  const cm=L("comments",{}); cm[v.id]=seedFiftyComments(v.id);
+  S("comments",cm);
+}
+function seedFiftyComments(vidId){
+  const list=[];
+  const used=new Set();
+  for(let i=0;i<50;i++){
+    let n=FAKE_NAMES[i%FAKE_NAMES.length];
+    // unique-ish display names
+    if(used.has(n)) n = n + "_" + (i+1);
+    used.add(n);
+    list.push({
+      user:n,
+      text:FAKE_COMMENTS[i%FAKE_COMMENTS.length],
+      at:Date.now()-i*45000-Math.random()*120000,
+      avatar:"https://i.pravatar.cc/80?u="+encodeURIComponent(n+i)
+    });
+  }
+  return list;
+}
+
+
 
 function getUsers(){return L("users",[]);}
 function getU(id){return getUsers().find(u=>u.id===id);}
@@ -112,18 +170,138 @@ function isVerified(u){return u&&(u.verified||u.followers>=5000||isOwner(u));}
 function showLogin(){document.getElementById("view-login").classList.remove("hidden");document.getElementById("view-signup").classList.add("hidden");icons();}
 function showSignup(){document.getElementById("view-signup").classList.remove("hidden");document.getElementById("view-login").classList.add("hidden");icons();}
 
+let pendingSignup=null, pendingReset=null;
+
 function doSignup(){
   if(!document.getElementById("su-agree").checked) return toast("Agree to Terms & Privacy first");
   const email=val("su-email").toLowerCase(), name=val("su-name"), username=val("su-user").replace(/[^a-zA-Z0-9_]/g,""), phone=val("su-phone"), pass=val("su-pass"), sq=val("su-sq"), sa=val("su-sa");
   if(!email||!name||!username||!phone||!pass||!sq||!sa) return toast("Fill all fields");
   if(getUsers().some(u=>u.email===email||u.username.toLowerCase()===username.toLowerCase())) return toast("Email or username taken");
+  pendingSignup={email,name,username,phone,pass,sq,sa};
+  showVerifyChooser("signup");
+}
+
+function showVerifyChooser(mode){
+  const cfg=getConfig();
+  const hasEmail=!!(cfg.gmail&&cfg.gmailPass);
+  let box=document.getElementById("verify-box");
+  if(!box){
+    box=document.createElement("div"); box.id="verify-box";
+    box.style.cssText="position:fixed;inset:0;background:#000e;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px";
+    document.getElementById("app").appendChild(box);
+  }
+  box.classList.remove("hidden"); box.style.display="flex";
+  if(!hasEmail){
+    box.innerHTML=`<div style="background:#161616;border-radius:16px;padding:20px;max-width:340px;width:100%;border:1px solid #333;text-align:center">
+      <h3 style="margin-bottom:8px">Email verification</h3>
+      <p class="fs12 muted" style="margin-bottom:14px">Gmail verification coming soon</p>
+      <button class="btn-pink" onclick="skipVerifyAndFinish('${mode}')">Continue without code</button>
+      <button class="btn-ghost" style="margin-top:8px" onclick="document.getElementById('verify-box').style.display='none'">Cancel</button>
+    </div>`;
+    return;
+  }
+  sendVerifyCode(mode, "email");
+}
+
+async function sendVerifyCode(mode, channel){
+  channel = "email";
+  const code=String(Math.floor(100000+Math.random()*900000));
+  S("verifyCode",{code, mode, channel, at:Date.now()});
+  const cfg=getConfig();
+  const box=document.getElementById("verify-box");
+  if(box){
+    box.style.display="flex";
+    box.innerHTML=`<div style="background:#161616;border-radius:16px;padding:20px;max-width:340px;width:100%;border:1px solid #333;text-align:center">
+      <p class="fs12 muted">Sending code to your email…</p>
+    </div>`;
+  }
+
+  let sent=false, errMsg="";
+  try{
+    const to = mode==="signup" ? pendingSignup?.email : pendingReset?.email;
+    const r = await fetch("/api/send-code", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ email: to, code, gmail: cfg.gmail, pass: cfg.gmailPass })
+    });
+    const data = await r.json().catch(()=>({}));
+    if(r.ok && data.ok){ sent=true; toast("Code sent to your email"); }
+    else { errMsg = data.error || "Email failed — check Gmail + App Password"; }
+  }catch(e){
+    errMsg = "Deploy on Vercel for email API. "+(e.message||"");
+  }
+
+  if(box){
+    box.innerHTML=`<div style="background:#161616;border-radius:16px;padding:20px;max-width:340px;width:100%;border:1px solid #333">
+      <h3 style="margin-bottom:8px">Enter email code</h3>
+      <p class="fs12 muted" style="margin-bottom:10px">${sent
+        ? `We sent a 6-digit code to your email. Check inbox (and spam).`
+        : `<span style="color:#FE2C55">Could not send:</span> ${esc(errMsg)}`}</p>
+      ${!sent?`<p class="fs11 text-gold" style="margin-bottom:8px">Test code (send failed): ${code}</p>`:""}
+      <input id="vcode" placeholder="6-digit code" maxlength="6" style="width:100%;background:#0a0a0a;border:1px solid #333;border-radius:8px;padding:12px;color:#fff;margin-bottom:10px;letter-spacing:4px;text-align:center;font-size:18px"/>
+      <button class="btn-pink" onclick="confirmVerifyCode('${mode}')">Confirm</button>
+      <button class="btn-ghost" style="margin-top:8px" onclick="sendVerifyCode('${mode}','email')">Resend code</button>
+    </div>`;
+  }
+}
+function confirmVerifyCode(mode){
+  const entered=val("vcode");
+  const vc=L("verifyCode");
+  if(!vc||entered!==vc.code) return toast("Wrong code");
+  document.getElementById("verify-box").style.display="none";
+  if(mode==="signup") finishSignup();
+  else if(mode==="reset") finishReset();
+}
+
+function skipVerifyAndFinish(mode){
+  document.getElementById("verify-box").style.display="none";
+  if(mode==="signup") finishSignup();
+  else if(mode==="reset") finishReset();
+}
+
+function finishSignup(){
+  if(!pendingSignup) return;
+  const {email,name,username,phone,pass,sq,sa}=pendingSignup;
   const u={id:uid(),email,password:pass,fullName:name,username,phone,securityQ:sq,securityA:sa.toLowerCase(),
     avatar:"https://i.pravatar.cc/150?u="+email,bio:"New on Satron Lite ✨",followers:0,following:0,likes:0,
     coins:50,stars:10,nfts:[],verified:false,role:OWNERS.includes(email)?"owner":"user",banCount:0,banned:false,banUntil:null,createdAt:Date.now()};
   const us=getUsers();us.push(u);S("users",us);
-  user=u;S("session",{userId:u.id});
+  user=u;S("session",{userId:u.id}); pendingSignup=null;
   toast("Welcome to Satron Lite!"); showMain();
 }
+
+function showForgotPassword(){
+  const email=prompt("Enter your account email"); // will replace with dark modal
+  openAdminInput("Forgot password","Email address","",(em)=>{
+    const u=getUsers().find(x=>x.email===em.toLowerCase());
+    if(!u) return toast("Account not found");
+    pendingReset={email:u.email, userId:u.id};
+    openAdminInput("Reset method","Type EMAIL or SECURITY","EMAIL",(m)=>{
+      m=(m||"").toUpperCase();
+      if(m.includes("SEC")){
+        openAdminInput("Security answer", u.securityQ||"Your answer","",(ans)=>{
+          if((ans||"").toLowerCase()!==(u.securityA||"")) return toast("Wrong answer");
+          openAdminInput("New password","New password","",(np)=>{
+            if(!np||np.length<4) return toast("Too short");
+            u.password=np; saveU(u); toast("Password reset");
+          });
+        });
+      } else {
+        showVerifyChooser("reset");
+        // set channel preference
+      }
+    });
+  });
+}
+function finishReset(){
+  if(!pendingReset)return;
+  const u=getU(pendingReset.userId);
+  openAdminInput("New password","Enter new password","",(np)=>{
+    if(!np||np.length<4) return toast("Too short");
+    u.password=np; saveU(u); pendingReset=null; toast("Password updated — login");
+  });
+}
+
 
 function doLogin(){
   if(!document.getElementById("li-agree").checked) return toast("Agree to Terms & Privacy first");
@@ -131,11 +309,55 @@ function doLogin(){
   const u=getUsers().find(x=>x.email===email&&x.password===pass);
   if(!u) return toast("Wrong email or password");
   if(u.banned){
-    if(u.banUntil&&Date.now()>u.banUntil){u.banned=false;u.banUntil=null;saveU(u);}
-    else return toast(u.banUntil?"Temporarily banned":"Permanently banned");
+    if(u.banUntil&&Date.now()>u.banUntil){u.banned=false;u.banUntil=null;u.banReason=null;saveU(u);}
+    else { showBanScreen(u); return; }
   }
   user=u;S("session",{userId:u.id});
   showMain();
+}
+function showBanScreen(u){
+  const temp = !!u.banUntil;
+  const until = u.banUntil ? new Date(u.banUntil).toLocaleString() : "Permanent";
+  const reason = u.banReason || "Community guidelines violation";
+  let el=document.getElementById("screen-ban");
+  if(!el){
+    el=document.createElement("div");
+    el.id="screen-ban";
+    el.className="screen";
+    el.style.cssText="background:#0a0508;z-index:120;align-items:center;justify-content:center;padding:24px;text-align:center";
+    document.getElementById("app").appendChild(el);
+  }
+  el.classList.remove("hidden");
+  document.getElementById("screen-auth")?.classList.add("hidden");
+  el.innerHTML=`
+    <div style="width:80px;height:80px;border-radius:50%;background:#FE2C5522;border:2px solid #FE2C55;display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:36px">🚫</div>
+    <h2 style="color:#FE2C55;font-size:20px;margin-bottom:8px">${temp?"Temporarily Banned":"Permanently Banned"}</h2>
+    <p style="color:#ccc;font-size:13px;line-height:1.5;max-width:300px;margin:0 auto 12px">Your account <b>@${esc(u.username)}</b> has been restricted.</p>
+    <div style="background:#1a0a10;border:1px solid #FE2C5544;border-radius:12px;padding:14px;text-align:left;max-width:320px;margin:0 auto 16px;font-size:12px;color:#ddd">
+      <div style="margin-bottom:6px"><b>Type:</b> ${temp?"Temporary":"Permanent"}</div>
+      <div style="margin-bottom:6px"><b>Until:</b> ${until}</div>
+      <div style="margin-bottom:6px"><b>Reason:</b> ${esc(reason)}</div>
+      <div><b>Ban count:</b> ${u.banCount||1}</div>
+    </div>
+    <button class="btn-pink" style="max-width:320px;margin-bottom:10px" onclick="requestBanReview('${u.id}')">Request Review</button>
+    ${temp?`<p style="color:#888;font-size:11px;margin-bottom:12px">Admin usually reviews within 24 hours.</p>`:`<p style="color:#888;font-size:11px;margin-bottom:12px">You may request a review or register a new account.</p>
+    <button class="btn-ghost" style="max-width:320px;margin-bottom:10px" onclick="hideBanToSignup()">Register new account</button>`}
+    <button class="btn-ghost" style="max-width:320px" onclick="hideBanScreen()">Back to login</button>
+  `;
+}
+function hideBanScreen(){
+  document.getElementById("screen-ban")?.classList.add("hidden");
+  document.getElementById("screen-auth")?.classList.remove("hidden");
+  showLogin();
+}
+function hideBanToSignup(){ hideBanScreen(); showSignup(); }
+function requestBanReview(uid){
+  const reviews=L("banReviews",[]);
+  if(reviews.some(r=>r.userId===uid && r.status==="pending")) return toast("Review already requested — wait for admin");
+  const u=getU(uid);
+  reviews.unshift({id:"br"+Date.now(), userId:uid, username:u?.username, at:Date.now(), status:"pending", banUntil:u?.banUntil, reason:u?.banReason});
+  S("banReviews", reviews);
+  toast("Review requested — admin will respond within 24 hours");
 }
 
 function logout(){
@@ -259,8 +481,29 @@ function hideLP(){ document.getElementById("lp-menu")?.classList.add("hidden"); 
 function saveToPhone(id){
   const v=L("videos",[]).find(x=>x.id===id); if(!v)return;
   const src=v.url||v.image; if(!src) return toast("Nothing to save");
-  const a=document.createElement("a"); a.href=src; a.download="satron_"+id+(v.url?".mp4":".jpg"); a.click();
-  toast("Saving to device…");
+  // TikTok-style overlay loader (not browser download bar)
+  let ov=document.getElementById("tt-save-ov");
+  if(!ov){
+    ov=document.createElement("div"); ov.id="tt-save-ov";
+    ov.style.cssText="position:fixed;inset:0;background:#000a;z-index:250;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px";
+    document.getElementById("app").appendChild(ov);
+  }
+  ov.innerHTML=`<div style="width:48px;height:48px;border:3px solid #333;border-top-color:#FE2C55;border-radius:50%;animation:spin .8s linear infinite"></div>
+    <p style="color:#fff;font-size:13px;font-weight:600">Saving…</p>`;
+  ov.style.display="flex";
+  if(!document.getElementById("spin-style")){
+    const s=document.createElement("style"); s.id="spin-style";
+    s.textContent="@keyframes spin{to{transform:rotate(360deg)}}";
+    document.head.appendChild(s);
+  }
+  setTimeout(()=>{
+    try{
+      const a=document.createElement("a"); a.href=src; a.download="satron_"+id+(v.url?".mp4":".jpg");
+      a.style.display="none"; document.body.appendChild(a); a.click(); a.remove();
+    }catch(e){}
+    ov.style.display="none";
+    toast("Saved to device");
+  }, 1200);
 }
 function repostVid(id){
   const v=L("videos",[]).find(x=>x.id===id); if(!v)return;
@@ -325,10 +568,19 @@ function growOwnerStats(){
   let ch=false;
   vids.forEach(v=>{
     const u=getU(v.userId);
-    if(u&&isOwner(u)&&v.autoGrow){
+    if(u && (v.autoGrow || u.autoViews)){
       v.views+=(50+Math.random()*200)|0;
       v.likes+=(20+Math.random()*80)|0;
-      v.comments+=(1+Math.random()*5)|0;
+      const addC=(1+Math.random()*3)|0;
+      v.comments=(v.comments||0)+addC;
+      if(Math.random()<0.3) v.shares=(v.shares||0)+(1+Math.random()*3|0);
+      // append actual comment objects so list grows with different users
+      if(Math.random()<0.55){
+        const cm=L("comments",{}); if(!cm[v.id]) cm[v.id]=[];
+        const n=FAKE_NAMES[Math.floor(Math.random()*FAKE_NAMES.length)]+"_"+Math.floor(Math.random()*900);
+        cm[v.id].push({user:n,text:FAKE_COMMENTS[Math.floor(Math.random()*FAKE_COMMENTS.length)],at:Date.now(),avatar:"https://i.pravatar.cc/80?u="+n});
+        S("comments",cm);
+      }
       ch=true;
     } else if(v.slowGrow && !v.autoGrow){
       // slow trickle for normal posts
@@ -370,25 +622,85 @@ function showProfile(uid){
           ? `<button class="btn-sm btn-out" onclick="showSettings()">Edit profile</button>
              <button class="btn-sm btn-out" onclick="showCoins()">🪙 ${fmt(u.coins)}</button>
              ${isOwner(u)?`<button class="btn-sm btn-follow" onclick="showAdmin()">Admin</button>`:""}`
-          : `<button class="btn-sm btn-follow" onclick="followUser('${u.id}')">Follow</button>
-             <button class="btn-sm btn-out" onclick="openDM('${u.id}')">Message</button>`}
+          : `${isFollowing(u.id)
+              ? `<button class="btn-sm btn-out btn-following" onclick="followUser('${u.id}')">Following</button>`
+              : `<button class="btn-sm btn-follow" onclick="followUser('${u.id}')">Follow</button>`}
+             <button class="btn-sm btn-out" onclick="openDM('${u.id}')">Message</button>
+             <button class="btn-sm btn-out" onclick="addFriend('${u.id}')">Add friend</button>
+             <button class="btn-sm btn-out" onclick="profileMore('${u.id}')">···</button>`}
       </div>
     </div>
-    <div class="grid3">${vids.map(v=>`<div class="g" onclick="goHome()"><div style="width:100%;height:100%;background:linear-gradient(135deg,#2a1020,#0a0a12);display:flex;align-items:center;justify-content:center;font-size:24px">▶</div><span class="views">▶ ${fmt(v.views)}</span></div>`).join("")||`<p class="muted" style="grid-column:1/-1;text-align:center;padding:30px">No videos yet</p>`}</div>
+    <div class="grid3">${vids.length?vids.map(v=>{
+      let thumb="";
+      if(v.image){
+        thumb=`<img src="${v.image}" alt="" style="width:100%;height:100%;object-fit:cover;display:block" onerror="this.style.display='none'"/>`;
+      } else if(v.url){
+        thumb=`<video src="${v.url}" muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block;pointer-events:none"></video>`;
+      } else {
+        thumb=`<div style="width:100%;height:100%;background:linear-gradient(135deg,#3a2040,#1a1020);display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-size:11px;color:#ccc">${esc((v.caption||"Post").slice(0,40))}</div>`;
+      }
+      return `<div class="g" onclick="openPostFromProfile('${v.id}')">${thumb}<span class="views">▶ ${fmt(v.views||0)}</span></div>`;
+    }).join(""):`<p class="muted" style="grid-column:1/-1;text-align:center;padding:30px">No videos yet</p>`}</div>
   `;
   icons();
+}
+function openPostFromProfile(vidId){
+  goHome();
+  setTimeout(()=>{
+    try{
+      renderFeed("foryou");
+      const card=document.querySelector(`.vcard[data-id="${vidId}"]`);
+      if(card){
+        card.scrollIntoView({behavior:"smooth", block:"center"});
+        const vid=card.querySelector("video");
+        if(vid){ vid.muted=false; vid.play().catch(()=>{}); }
+      } else {
+        // post may be filtered — show from all videos
+        const feed=document.getElementById("feed");
+        if(!feed) return;
+        const v=L("videos",[]).find(x=>x.id===vidId);
+        if(!v) return;
+        const u=getU(v.userId)||{};
+        const media = v.url
+          ? `<video src="${v.url}" loop playsinline autoplay style="width:100%;height:100%;object-fit:cover"></video>`
+          : v.image
+          ? `<img src="${v.image}" style="width:100%;height:100%;object-fit:cover"/>`
+          : `<div style="padding:40px;text-align:center">${esc(v.caption||"")}</div>`;
+        toast("Opening post…");
+      }
+    }catch(e){}
+  }, 200);
 }
 function openProfile(id){showProfile(id);}
 
 function followUser(id){
-  if(id===user.id)return;
+  if(!user || id===user.id)return;
   const fol=L("follows",{}); if(!fol[user.id])fol[user.id]=[];
-  if(fol[user.id].includes(id)){ toast("Already following"); renderFeed(); return; }
-  fol[user.id].push(id); S("follows",fol);
-  user.following=(user.following||0)+1; saveU(user);
-  const t=getU(id); if(t){t.followers=(t.followers||0)+1; if(t.followers>=5000&&!t.verified){t.verified=true;toast("@"+t.username+" is now verified!");} saveU(t);}
-  toast("Followed!");
-  renderFeed(); // hides + button
+  const tUser=getU(id);
+  if(fol[user.id].includes(id)){
+    // unfollow
+    fol[user.id]=fol[user.id].filter(x=>x!==id);
+    S("follows",fol);
+    user.following=Math.max(0,(user.following||1)-1); saveU(user);
+    if(tUser){ tUser.followers=Math.max(0,(tUser.followers||1)-1); saveU(tUser); }
+    toast("Unfollowed");
+  } else {
+    fol[user.id].push(id); S("follows",fol);
+    user.following=(user.following||0)+1; saveU(user);
+    if(tUser){
+      tUser.followers=(tUser.followers||0)+1;
+      if(tUser.followers>=5000&&!tUser.verified){ tUser.verified=true; toast("@"+tUser.username+" is now verified!"); }
+      saveU(tUser);
+    }
+    toast("Following");
+  }
+  try{ renderFeed(); }catch(e){}
+  // refresh profile if open
+  const prof=document.getElementById("page-profile");
+  if(prof && !prof.classList.contains("hidden")){
+    try{ showProfile(id===user.id?null:id); }catch(e){}
+  }
+  try{ if(typeof renderSearch==="function"){} }catch(e){}
 }
 
 /* ========== COINS / STARS ========== */
@@ -433,14 +745,14 @@ function nftFilter(c,btn){
 function renderNFTs(){
   const list=NFTS.filter(n=>nftCat==="all"||n.type===nftCat);
   document.getElementById("nft-grid").innerHTML=list.map(n=>`
-    <div class="nft-card">
+    <div class="nft-card" onclick="openNFTDetail('${n.id}')">
       <span class="hot-tag">HOT</span>
       <div class="art live-nft">${n.ico}</div>
       <div class="meta">
         <h4>${n.name} ${n.type==="premium"||n.type==="limited"?`<i data-lucide="badge-check" style="width:12px;height:12px;color:#20D5EC"></i>`:""}</h4>
         <p>${n.desc}</p>
         <div class="row"><span class="text-gold fw7">🪙 ${fmt(n.price)}</span>
-        <button class="btn-sm btn-follow" style="padding:6px 12px" onclick="buyNFT('${n.id}')">Buy</button></div>
+        <button class="btn-sm btn-follow" style="padding:6px 12px" onclick="event.stopPropagation();buyNFT('${n.id}')">Buy</button></div>
       </div>
     </div>`).join("");
   icons();
@@ -479,7 +791,8 @@ async function requestLiveMedia(){
     });
   }catch(e){
     document.getElementById("live-perm")?.classList.remove("hidden");
-    return toast("Click Allow for Camera & Microphone");
+    showPermissionHelp("camera & microphone");
+    return;
   }
   const cam=document.getElementById("live-cam");
   if(cam){ cam.srcObject=liveStream; cam.muted=true; cam.play().catch(()=>{}); }
@@ -525,7 +838,7 @@ function joinLive(hostId){
       call.on("stream", remote=>{
         const cam=document.getElementById("live-cam");
         if(cam){ cam.srcObject=remote; cam.muted=false; cam.volume=1; cam.play().catch(()=>{}); }
-        addLiveMsg("System","Connected — you can hear the host 🔊");
+        addLiveMsg("System","Connected — you can hear the host 🔊"); addLiveMsg("System","Tap ✋ in chat area tools or use Request Join");
         toast("Sound on — you hear the host");
       });
       call.on("close",()=>addLiveMsg("System","Disconnected"));
@@ -533,6 +846,29 @@ function joinLive(hostId){
     livePeer.on("error",()=>toast("Join failed — both need HTTPS + host must be LIVE"));
   }catch(e){ toast("Allow microphone / use HTTPS to hear live"); }
 }
+
+function requestJoinLive(){
+  if(!liveHost || liveRole!=="viewer") return;
+  const reqs=L("liveReqs",[]);
+  reqs.push({hostId:liveHost.id, fromId:user.id, fromName:user.username, at:Date.now(), status:"pending"});
+  S("liveReqs",reqs);
+  addLiveMsg(user.username, "requested to join the live ✋");
+  toast("Join request sent — wait for host to allow");
+}
+function checkLiveRequests(){
+  if(liveRole!=="host")return;
+  const reqs=L("liveReqs",[]).filter(r=>r.hostId===user.id && r.status==="pending");
+  reqs.forEach(r=>{
+    addLiveMsg("System", "@"+r.fromName+" wants to join — Allow?");
+    // auto-prompt once
+    r.status="notified";
+  });
+  S("liveReqs", L("liveReqs",[]).map(x=>{
+    const m=reqs.find(r=>r.fromId===x.fromId && r.at===x.at);
+    return m?{...x,status:"notified"}:x;
+  }));
+}
+setInterval(()=>{ try{ checkLiveRequests(); }catch(e){} }, 4000);
 
 function endLive(){
   if(liveRole==="host") S("lives", L("lives",[]).filter(l=>l.hostId!==user.id));
@@ -643,6 +979,11 @@ function renderDM(){
   const msgs=L("chats",{})[key]||[];
   document.getElementById("dm-msgs").innerHTML=msgs.map(m=>{
     let body=esc(m.text||"");
+    if(m.giftIco) body+=`<div style="margin:8px 0;text-align:center;padding:12px;background:#1a0a12;border-radius:12px;border:1px solid #FE2C5544">
+      <div style="font-size:56px;line-height:1;animation:nftFloat 2s ease-in-out infinite">${m.giftIco}</div>
+      <div style="font-weight:700;margin-top:6px">${esc(m.giftName||"Gift")}</div>
+      <div class="fs11 text-gold">🪙 ${m.giftCost||0}</div>
+    </div>`;
     if(m.voiceUrl) body+=`<div style="margin-top:6px;display:flex;align-items:center;gap:8px">
       <button onclick="playVoice(this,'${m.voiceUrl}')" style="background:#fff3;border:none;border-radius:50%;width:32px;height:32px;color:#fff">▶</button>
       <span class="fs12">Voice note</span>
@@ -702,9 +1043,9 @@ function pickGift(gid){
   if(giftTarget==="dm" && dmWith){
     const key=chatKey(user.id,dmWith.id);
     const chats=L("chats",{}); if(!chats[key])chats[key]=[];
-    chats[key].push({from:user.id,text:`Sent ${g.name} ${g.ico}`,at:Date.now()});
+    chats[key].push({from:user.id,text:"", giftId:g.id, giftName:g.name, giftIco:g.ico, giftCost:g.cost, at:Date.now()});
     S("chats",chats);
-    const t=getU(dmWith.id); if(t){t.coins=(t.coins||0)+Math.floor(g.cost*0.7);saveU(t);}
+    const tu=getU(dmWith.id); if(tu){tu.coins=(tu.coins||0)+Math.floor(g.cost*0.7);saveU(tu);}
     renderDM(); toast("Gift sent!");
   } else {
     // live
@@ -764,31 +1105,36 @@ function onCreateFile(e){
 function postVideo(){
   const cap=val("cr-cap")||"New post on Satron Lite";
   if(!createFileData && !cap) return toast("Add a photo, video, or text");
-  // Normal users: start at 0 — engagement grows slowly later
-  // Owners: start high + autoGrow
+  // Everyone starts at 0. Owners / autoViews users grow after posting.
   const owner=isOwner(user);
+  const auto = owner || !!user.autoViews;
   const v={
     id:"v"+Date.now(), userId:user.id, username:user.username, avatar:user.avatar, verified:isVerified(user),
-    caption:cap, sound:"original sound - "+user.username,
+    caption:cap, sound: selectedMusic ? ((selectedMusic.name||"Song")+" - "+(selectedMusic.artist||"")) : ("original sound - "+user.username),
     url:createFileType==="video"?createFileData:null,
     image:createFileType==="image"?createFileData:null,
     mediaType:createFileData?(createFileType||"image"):"text",
-    views: owner ? (20000+Math.random()*30000|0) : 0,
-    likes: owner ? (20000+Math.random()*15000|0) : 0,
-    comments: owner ? (500+Math.random()*2000|0) : 0,
-    shares: owner ? (200+Math.random()*800|0) : 0,
-    saves: owner ? (100+Math.random()*500|0) : 0,
+    views: 0,
+    likes: 0,
+    comments: 0,
+    shares: 0,
+    saves: 0,
     createdAt:Date.now(),
-    autoGrow: owner,
-    slowGrow: !owner  // regular posts gain slowly over time
+    autoGrow: auto,
+    slowGrow: !auto
   };
-  if(owner){
-    const cm=L("comments",{}); cm[v.id]=[];
-    for(let i=0;i<8;i++) cm[v.id].push({user:FAKE_NAMES[i%FAKE_NAMES.length],text:FAKE_COMMENTS[i%FAKE_COMMENTS.length],at:Date.now()-i*60000,avatar:"https://i.pravatar.cc/80?u="+FAKE_NAMES[i]});
-    S("comments",cm);
+  // Owner posts: seed a few comments after a short delay (not instant wall of fake)
+  if(auto){
+    setTimeout(()=>{
+      const cm=L("comments",{}); if(!cm[v.id]) cm[v.id]=[];
+      const n=FAKE_NAMES[Math.random()*FAKE_NAMES.length|0];
+      cm[v.id].push({user:n,text:FAKE_COMMENTS[Math.random()*FAKE_COMMENTS.length|0],at:Date.now(),avatar:"https://i.pravatar.cc/80?u="+n});
+      S("comments",cm);
+      const vids=L("videos",[]); const vv=vids.find(x=>x.id===v.id); if(vv){vv.comments=(vv.comments||0)+1;S("videos",vids);}
+    }, 8000);
   }
   const vids=L("videos",[]); vids.unshift(v); S("videos",vids);
-  createFileData=null; createFileType=null;
+  createFileData=null; createFileType=null; selectedMusic=null;
   // reset preview UI
   document.getElementById("cr-preview-wrap")?.classList.add("hidden");
   document.getElementById("cr-zone")?.classList.remove("hidden");
@@ -819,6 +1165,8 @@ function showSettings(){
       <div class="set-item" data-set="live"><i data-lucide="radio"></i><span>Live</span><i data-lucide="chevron-right" class="arr"></i></div>
       <div class="set-item" data-set="creator"><i data-lucide="sparkles"></i><span>Creator tools</span><i data-lucide="chevron-right" class="arr"></i></div>
       <div class="set-item" onclick="showNFT()"><i data-lucide="gem"></i><span>NFT Marketplace</span><i data-lucide="chevron-right" class="arr"></i></div>
+      <div class="set-item" onclick="manageMyVideos()"><i data-lucide="film"></i><span>My videos</span><i data-lucide="chevron-right" class="arr"></i></div>
+      <div class="set-item" onclick="searchMusic()"><i data-lucide="music"></i><span>Add music</span><i data-lucide="chevron-right" class="arr"></i></div>
       <div class="set-item" data-set="content"><i data-lucide="sliders-horizontal"></i><span>Content preferences</span><i data-lucide="chevron-right" class="arr"></i></div>
       <div class="set-item" data-set="playback"><i data-lucide="play"></i><span>Playback</span><i data-lucide="chevron-right" class="arr"></i></div>
       <p class="fs11 muted" style="padding:12px 16px 4px">Cache & cellular</p>
@@ -828,6 +1176,7 @@ function showSettings(){
       <p class="fs11 muted" style="padding:12px 16px 4px">Support</p>
       <div class="set-item" onclick="reportProblem()"><i data-lucide="flag"></i><span>Report a problem</span><i data-lucide="chevron-right" class="arr"></i></div>
       ${isOwner(user)?`<div class="set-item" onclick="showAdmin()"><i data-lucide="crown"></i><span>Admin Panel</span><i data-lucide="chevron-right" class="arr"></i></div>`:""}
+      <div class="set-item" onclick="toggleTheme()"><i data-lucide="sun-moon"></i><span>Dark / Light mode</span><span class="muted fs12" style="margin-left:auto;margin-right:8px">${isLight()?"Light":"Dark"}</span><i data-lucide="chevron-right" class="arr"></i></div>
       <div class="set-item" data-set="about"><i data-lucide="info"></i><span>About Satron Lite</span><i data-lucide="chevron-right" class="arr"></i></div>
     </div>
     <button type="button" class="set-logout btn-ghost" style="border:1px solid #FE2C55;color:#FE2C55;margin:16px;width:calc(100% - 32px)" onclick="logout()">Log Out</button>
@@ -1075,7 +1424,9 @@ function showFriends(){
     <div class="ci" onclick="openProfile('${u.id}')">
       <img src="${u.avatar}" onerror="this.src='https://i.pravatar.cc/80?u=${u.id}'"/>
       <div class="t"><b>${esc(u.fullName)}</b><p>@${esc(u.username)} · ${fmt(u.followers)} followers</p></div>
-      <button class="btn-sm btn-follow" onclick="event.stopPropagation();followUser('${u.id}')">Follow</button>
+      ${isFollowing(u.id)
+        ? `<button class="btn-sm btn-out btn-following" onclick="event.stopPropagation();followUser('${u.id}')">Following</button>`
+        : `<button class="btn-sm btn-follow" onclick="event.stopPropagation();followUser('${u.id}')">Follow</button>`}
     </div>`).join("");
 }
 
@@ -1130,9 +1481,28 @@ function showAdmin(){
       <span>Report AI · Auto ban after 3 reports</span>
       <label class="switch"><input type="checkbox" checked disabled/><span></span></label>
     </div>
+    <div style="padding:14px">
+      <h4 style="font-size:13px;margin-bottom:10px;color:#FE2C55">Verification setup</h4>
+      <div class="set-card" style="background:#121212;border:1px solid #2a2a2a;border-radius:12px;padding:12px;margin-bottom:12px">
+        <p class="fs12 muted" style="margin-bottom:8px">Gmail + App Password (for email codes)</p>
+        <input id="cfg-gmail" placeholder="Gmail address" value="${esc(getConfig().gmail||"")}" style="width:100%;background:#0a0a0a;border:1px solid #333;border-radius:8px;padding:10px;color:#fff;margin-bottom:8px"/>
+        <input id="cfg-gpass" type="password" placeholder="Gmail App Password" value="${esc(getConfig().gmailPass||"")}" style="width:100%;background:#0a0a0a;border:1px solid #333;border-radius:8px;padding:10px;color:#fff;margin-bottom:8px"/>
+        <button class="btn-pink" type="button" onclick="saveEmailConfig()">Save Email</button>
+        <p class="fs11 muted" style="margin-top:8px">${getConfig().gmail?"Email verification: READY":"Email verification: Coming soon (add Gmail first)"}</p>
+      </div>
+
+    </div>
   `;
   icons();
 }
+function saveEmailConfig(){
+  const c=getConfig();
+  c.gmail=val("cfg-gmail"); c.gmailPass=val("cfg-gpass");
+  saveConfig(c);
+  toast(c.gmail&&c.gmailPass?"Email verification enabled":"Saved — add both Gmail and App Password");
+  showAdmin();
+}
+
 function showReports(){
   openPage("page-reports");
   const reps=L("reports",[]);
@@ -1162,90 +1532,223 @@ function dismissReport(rid){
 }
 function showUsers(){
   openPage("page-users");
-  document.getElementById("users-body").innerHTML=getUsers().map(u=>`
-    <div class="report-item">
+  const reviews=L("banReviews",[]).filter(r=>r.status==="pending");
+  let html="";
+  if(reviews.length){
+    html+=`<p class="fs12 text-pink" style="margin-bottom:8px">Ban review requests</p>`;
+    html+=reviews.map(r=>`<div class="report-item"><b>@${esc(r.username)}</b> requested review
+      <div class="row"><button class="btn-sm btn-follow" onclick="approveReview('${r.id}')">Unban</button>
+      <button class="btn-sm btn-out" onclick="denyReview('${r.id}')">Deny</button></div></div>`).join("");
+  }
+  html+=getUsers().map(u=>`
+    <div class="report-item" style="background:#121212;border-color:#2a2a2a">
       <div class="flex items-center gap8">
         <img src="${u.avatar}" style="width:40px;height:40px;border-radius:50%" onerror="this.src='https://i.pravatar.cc/40?u=${u.id}'"/>
-        <div><b>@${esc(u.username)}</b> ${isOwner(u)?"👑":""}<br><span class="fs11 muted">${fmt(u.followers)} followers · 🪙 ${fmt(u.coins)}</span></div>
+        <div><b>@${esc(u.username)}</b> ${isOwner(u)?"👑":""} ${u.banned?'<span class="text-pink">BANNED</span>':""}<br>
+        <span class="fs11 muted">${fmt(u.followers)} followers · 🪙 ${fmt(u.coins)} · ${u.autoViews?"AUTO-VIEWS ON":""}</span></div>
       </div>
-      <div class="row">
+      <div class="row" style="flex-wrap:wrap;gap:6px">
         <button class="btn-sm btn-out" onclick="adminGift('${u.id}')">+Coins</button>
         <button class="btn-sm btn-out" onclick="adminBoost('${u.id}')">Boost</button>
+        <button class="btn-sm btn-out" onclick="toggleUserAuto('${u.id}')">${u.autoViews?"Auto OFF":"Auto ON"}</button>
         <button class="btn-sm btn-follow" style="background:${u.banned?"#333":"#e11"}" onclick="adminBan('${u.id}')">${u.banned?"Unban":"Ban"}</button>
       </div>
     </div>`).join("");
+  document.getElementById("users-body").innerHTML=html;
+}
+function approveReview(id){
+  const reviews=L("banReviews",[]); const r=reviews.find(x=>x.id===id); if(!r)return;
+  r.status="approved"; S("banReviews",reviews);
+  const u=getU(r.userId); if(u){u.banned=false;u.banUntil=null;u.banReason=null;saveU(u);}
+  toast("User unbanned"); showUsers();
+}
+function denyReview(id){
+  const reviews=L("banReviews",[]); const r=reviews.find(x=>x.id===id); if(!r)return;
+  r.status="denied"; S("banReviews",reviews); toast("Review denied"); showUsers();
 }
 function adminGift(id){
-  const amt=parseInt(prompt("Coins to gift:","1000"),10); if(!amt)return;
-  const u=getU(id); u.coins=(u.coins||0)+amt; saveU(u); toast("Gifted "+amt+" coins to @"+u.username);
+  openAdminInput("Gift coins","Amount of coins", "1000", (amt)=>{
+    amt=parseInt(amt,10); if(!amt)return;
+    const u=getU(id); u.coins=(u.coins||0)+amt; saveU(u); toast("Gifted "+amt+" coins to @"+u.username); showUsers();
+  });
 }
 function adminBoost(id){
-  const f=parseInt(prompt("Add followers:","10000"),10)||0;
-  const l=parseInt(prompt("Add likes:","5000"),10)||0;
-  const u=getU(id); u.followers=(u.followers||0)+f; u.likes=(u.likes||0)+l;
-  if(u.followers>=5000)u.verified=true; saveU(u); toast("Boosted @"+u.username);
+  openAdminInput("Boost user","Followers to add", "10000", (f)=>{
+    openAdminInput("Boost likes","Likes to add", "5000", (l)=>{
+      f=parseInt(f,10)||0; l=parseInt(l,10)||0;
+      const u=getU(id); u.followers=(u.followers||0)+f; u.likes=(u.likes||0)+l;
+      if(u.followers>=5000)u.verified=true; saveU(u); toast("Boosted @"+u.username); showUsers();
+    });
+  });
+}
+function toggleUserAuto(id){
+  const u=getU(id); if(!u)return;
+  u.autoViews=!u.autoViews; saveU(u);
+  // enable autoGrow on all their videos
+  const vids=L("videos",[]);
+  vids.forEach(v=>{ if(v.userId===id){ v.autoGrow=!!u.autoViews; v.slowGrow=!u.autoViews; }});
+  S("videos",vids);
+  toast("@"+u.username+" auto views/comments "+(u.autoViews?"ON":"OFF"));
+  showUsers();
 }
 function adminBan(id){
-  const u=getU(id); if(isOwner(u)) return toast("Cannot ban owner");
-  if(u.banned){u.banned=false;u.banUntil=null;toast("Unbanned");}
-  else {
-    const perm=confirm("Permanent ban? (Cancel = 7-day temp)");
-    u.banCount=(u.banCount||0)+1;
-    u.banned=true; u.banUntil=perm||u.banCount>=4?null:Date.now()+864e5*7;
-    toast(u.banUntil?"Temp banned 7 days":"Permanently banned");
+  const u=getU(id); if(!u)return;
+  if(isOwner(u)) return toast("Cannot ban owner");
+  if(u.banned){ u.banned=false; u.banUntil=null; u.banReason=null; saveU(u); toast("Unbanned"); showUsers(); return; }
+  openAdminInput("Ban user","Type TEMP or PERM", "TEMP", (mode)=>{
+    openAdminInput("Ban reason","Reason", "Spam", (reason)=>{
+      u.banCount=(u.banCount||0)+1;
+      u.banReason=reason||"Community guidelines";
+      const perm = String(mode).toUpperCase().includes("PERM") || u.banCount>=4;
+      u.banned=true; u.banUntil=perm?null:Date.now()+864e5*7;
+      saveU(u); toast(perm?"Permanently banned":"Temp banned 7 days"); showUsers();
+    });
+  });
+}
+function openAdminInput(title, label, def, cb){
+  let m=document.getElementById("admin-input-modal");
+  if(!m){
+    m=document.createElement("div"); m.id="admin-input-modal";
+    m.style.cssText="position:fixed;inset:0;background:#000c;z-index:300;display:flex;align-items:flex-end;justify-content:center";
+    document.getElementById("app").appendChild(m);
   }
-  saveU(u); showUsers();
+  m.classList.remove("hidden"); m.style.display="flex";
+  m.innerHTML=`<div style="background:#161616;width:100%;max-width:430px;border-radius:16px 16px 0 0;padding:18px;border-top:1px solid #333">
+    <h3 style="margin-bottom:10px">${esc(title)}</h3>
+    <p class="fs12 muted" style="margin-bottom:8px">${esc(label)}</p>
+    <input id="adm-in" value="${esc(def)}" style="width:100%;background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:12px;color:#fff;margin-bottom:12px;outline:none"/>
+    <div style="display:flex;gap:8px">
+      <button class="btn-ghost" style="flex:1" onclick="document.getElementById('admin-input-modal').style.display='none'">Cancel</button>
+      <button class="btn-pink" style="flex:1" id="adm-ok">OK</button>
+    </div>
+  </div>`;
+  document.getElementById("adm-ok").onclick=()=>{
+    const v=document.getElementById("adm-in").value;
+    m.style.display="none";
+    cb(v);
+  };
 }
 function giftCoinsUI(){showUsers();toast("Use +Coins on a user");}
 function boostUI(){showUsers();toast("Use Boost on a user");}
-function autoViewsUI(){
-  const vids=L("videos",[]).filter(v=>v.userId===user.id);
-  vids.forEach(v=>{v.autoGrow=true;v.views=Math.max(v.views,20000);v.likes=Math.max(v.likes,20000);});
-  S("videos",vids); toast("Auto views ON for your posts (20K+)");
-}
+function autoViewsUI(){showUsers();toast("Use Auto ON for any user");}
 
-let cmtVidId=null, cmtImgData=null;
 function openComments(vidId){
-  cmtVidId=vidId; cmtImgData=null;
+  cmtVidId=vidId; cmtImgData=null; replyToUser=null;
+  // Ensure auto posts show ~50 distinct comments when opened
+  ensureManyComments(vidId);
   document.getElementById("sheet-comments").classList.remove("hidden");
+  const inp=document.getElementById("cmt-in");
+  if(inp){ inp.value=""; inp.placeholder="Add comment..."; }
   renderComments();
   icons();
 }
-function closeComments(){document.getElementById("sheet-comments").classList.add("hidden");cmtVidId=null;}
+function ensureManyComments(vidId){
+  const vids=L("videos",[]);
+  const v=vids.find(x=>x.id===vidId);
+  if(!v) return;
+  const u=getU(v.userId);
+  const shouldBoost = v.autoGrow || (u && (u.autoViews || isOwner(u)));
+  if(!shouldBoost) return;
+  const cm=L("comments",{});
+  let list=cm[vidId]||[];
+  if(list.length >= 50) return;
+  const extra = seedFiftyComments(vidId);
+  // merge without wiping real user comments
+  const existingUsers = new Set(list.map(c=>c.user+c.text));
+  extra.forEach(c=>{
+    if(list.length >= 50) return;
+    if(!existingUsers.has(c.user+c.text)){ list.push(c); existingUsers.add(c.user+c.text); }
+  });
+  while(list.length < 50){
+    const i=list.length;
+    const n=FAKE_NAMES[i%FAKE_NAMES.length]+"_"+i;
+    list.push({user:n,text:FAKE_COMMENTS[i%FAKE_COMMENTS.length],at:Date.now()-i*30000,avatar:"https://i.pravatar.cc/80?u="+n});
+  }
+  cm[vidId]=list;
+  S("comments",cm);
+  v.comments=Math.max(v.comments||0, list.length);
+  S("videos",vids);
+}
+function closeComments(){
+  document.getElementById("sheet-comments").classList.add("hidden");
+  cmtVidId=null; replyToUser=null;
+}
 function renderComments(){
+  if(!cmtVidId) return;
   const list=L("comments",{})[cmtVidId]||[];
-  document.getElementById("cmt-count").textContent=`${list.length} comments`;
-  document.getElementById("cmt-list").innerHTML=list.slice().reverse().map(c=>`
-    <div class="cmt">
-      <img src="${c.avatar||"https://i.pravatar.cc/80?u="+c.user}" onerror="this.src='https://i.pravatar.cc/80?u=x'"/>
+  const countEl=document.getElementById("cmt-count");
+  if(countEl) countEl.textContent=list.length+" comments";
+  const box=document.getElementById("cmt-list");
+  if(!box) return;
+  if(!list.length){
+    box.innerHTML=`<p class="muted" style="text-align:center;padding:30px">No comments yet — say something</p>`;
+    return;
+  }
+  // newest first
+  const ordered=list.slice().sort((a,b)=>(b.at||0)-(a.at||0));
+  box.innerHTML=ordered.map((c,idx)=>{
+    const uname=(c.user||"user").replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+    return `<div class="cmt" data-idx="${idx}">
+      <img src="${c.avatar||("https://i.pravatar.cc/80?u="+encodeURIComponent(c.user||"x"))}" onerror="this.src='https://i.pravatar.cc/80?u=x'"/>
       <div class="body">
-        <b>@${esc(c.user)}</b>
+        <b>@${esc(c.user||"user")}</b>
+        ${c.replyTo?`<div class="fs11 muted">Replying to @${esc(c.replyTo)}</div>`:""}
         <p>${esc(c.text||"")}</p>
         ${c.voiceUrl?`<div class="voice-row" style="margin-top:6px;display:flex;align-items:center;gap:8px">
-          <button onclick="playVoice(this,'${c.voiceUrl}')" style="background:#FE2C55;border:none;border-radius:50%;width:32px;height:32px;color:#fff;display:flex;align-items:center;justify-content:center">▶</button>
-          <span class="fs12 muted">Voice note · tap play</span>
-          <audio src="${c.voiceUrl}" preload="metadata"></audio>
+          <button type="button" onclick="playVoice(this)" data-src="${c.voiceUrl}" style="background:#FE2C55;border:none;border-radius:50%;width:32px;height:32px;color:#fff">▶</button>
+          <span class="fs12 muted">Voice note</span>
+          <audio preload="metadata" src="${c.voiceUrl}"></audio>
         </div>`:""}
         ${c.image?`<img class="att" src="${c.image}"/>`:""}
-        <div class="meta">${timeAgo(c.at)} · Reply</div>
+        <div class="meta">${timeAgo(c.at)} · <button type="button" class="cmt-reply-btn" data-user="${esc(c.user||"")}" style="background:none;border:none;color:#FE2C55;font-size:11px;font-weight:700;cursor:pointer;padding:0">Reply</button></div>
       </div>
-    </div>`).join("")||`<p class="muted" style="text-align:center;padding:30px">No comments yet — say something</p>`;
+    </div>`;
+  }).join("");
+  // bind reply buttons (fixes broken onclick)
+  box.querySelectorAll(".cmt-reply-btn").forEach(btn=>{
+    btn.addEventListener("click", (e)=>{
+      e.preventDefault(); e.stopPropagation();
+      startReply(btn.getAttribute("data-user")||"");
+    });
+  });
+}
+let replyToUser=null;
+function startReply(username){
+  username = (username||"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+  replyToUser=username;
+  const inp=document.getElementById("cmt-in");
+  if(inp){
+    inp.value = username ? ("@"+username+" ") : "";
+    inp.placeholder = username ? ("Reply to @"+username) : "Add comment...";
+    inp.focus();
+  }
+  toast(username ? ("Replying to @"+username) : "Comment");
 }
 function postComment(){
-  if(!cmtVidId)return;
+  if(!cmtVidId){ toast("Open comments first"); return; }
+  if(!user){ toast("Login first"); return; }
   const text=val("cmt-in");
   if(!text && !cmtImgData) return toast("Write a comment or hold mic");
-  const c=L("comments",{}); if(!c[cmtVidId])c[cmtVidId]=[];
-  c[cmtVidId].push({user:user.username,avatar:user.avatar,text:text||"",image:cmtImgData,at:Date.now()});
+  const c=L("comments",{}); if(!c[cmtVidId]) c[cmtVidId]=[];
+  c[cmtVidId].push({
+    user:user.username,
+    avatar:user.avatar,
+    text:text||"",
+    image:cmtImgData||null,
+    at:Date.now(),
+    replyTo: replyToUser || null
+  });
   S("comments",c);
-  const vids=L("videos",[]); const v=vids.find(x=>x.id===cmtVidId); if(v){v.comments=(v.comments||0)+1;S("videos",vids);}
-  document.getElementById("cmt-in").value=""; cmtImgData=null;
+  const vids=L("videos",[]);
+  const v=vids.find(x=>x.id===cmtVidId);
+  if(v){ v.comments=(v.comments||0)+1; S("videos",vids); }
+  const inp=document.getElementById("cmt-in");
+  if(inp){ inp.value=""; inp.placeholder="Add comment..."; }
+  cmtImgData=null; replyToUser=null;
   renderComments();
+  toast("Comment posted");
 }
-function onCmtImg(e){
-  const f=e.target.files?.[0]; if(!f)return;
-  const r=new FileReader(); r.onload=()=>{cmtImgData=r.result;toast("Image attached — tap Post");}; r.readAsDataURL(f);
-}
+
 function playVoice(btn, url){
   const audio = btn.parentElement.querySelector("audio") || new Audio(url);
   if(audio.paused){ audio.play(); btn.textContent="❚❚"; audio.onended=()=>btn.textContent="▶"; }
@@ -1257,37 +1760,74 @@ function timeAgo(t){const s=(Date.now()-t)/1000;if(s<60)return"just now";if(s<36
 let mediaRec=null, recChunks=[], recTarget=null, recStream=null;
 async function startVoiceRec(target){
   recTarget=target;
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    return toast("Microphone not available — use HTTPS / allow app permissions");
+  }
   try{
-    recStream = await navigator.mediaDevices.getUserMedia({ audio:true });
-  }catch(e){ return toast("Allow Microphone to record voice note"); }
+    recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  }catch(e){
+    return showPermissionHelp("microphone");
+  }
   recChunks=[];
-  const mime = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : (MediaRecorder.isTypeSupported("audio/mp4")?"audio/mp4":"");
-  try{ mediaRec = mime ? new MediaRecorder(recStream,{mimeType:mime}) : new MediaRecorder(recStream); }
-  catch(e){ return toast("Recording not supported on this device"); }
-  mediaRec.ondataavailable = e=>{ if(e.data.size>0) recChunks.push(e.data); };
+  let mime="";
+  if(window.MediaRecorder){
+    if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) mime="audio/webm;codecs=opus";
+    else if(MediaRecorder.isTypeSupported("audio/webm")) mime="audio/webm";
+    else if(MediaRecorder.isTypeSupported("audio/mp4")) mime="audio/mp4";
+    else if(MediaRecorder.isTypeSupported("audio/ogg")) mime="audio/ogg";
+  } else {
+    return toast("Voice notes need a modern browser / WebView");
+  }
+  try{
+    mediaRec = mime ? new MediaRecorder(recStream,{mimeType:mime}) : new MediaRecorder(recStream);
+  }catch(e){
+    try{ mediaRec = new MediaRecorder(recStream); }catch(e2){ return toast("Cannot record on this device"); }
+  }
+  mediaRec.ondataavailable = e=>{ if(e.data && e.data.size>0) recChunks.push(e.data); };
   mediaRec.onstop = ()=>{
-    if(recStream){ recStream.getTracks().forEach(t=>t.stop()); recStream=null; }
+    try{ if(recStream){ recStream.getTracks().forEach(tr=>tr.stop()); } }catch(e){}
+    recStream=null;
     const bar=document.getElementById(recTarget==="dm"?"dm-rec-bar":"cmt-rec-bar");
     if(bar) bar.classList.add("hidden");
     document.querySelectorAll(".rec-btn").forEach(b=>b.style.color="#fff");
-    if(!recChunks.length) return;
-    const blob=new Blob(recChunks,{type:mediaRec.mimeType||"audio/webm"});
+    if(!recChunks.length){ toast("Empty recording — hold longer"); return; }
+    const blob=new Blob(recChunks,{type:(mediaRec && mediaRec.mimeType)||"audio/webm"});
     const reader=new FileReader();
     reader.onload=()=> finishVoiceNote(reader.result);
     reader.readAsDataURL(blob);
+    mediaRec=null;
   };
-  mediaRec.start();
+  try{ mediaRec.start(100); }catch(e){ try{ mediaRec.start(); }catch(e2){ return toast("Record failed"); } }
   const bar=document.getElementById(target==="dm"?"dm-rec-bar":"cmt-rec-bar");
   if(bar) bar.classList.remove("hidden");
   document.querySelectorAll(".rec-btn").forEach(b=>b.style.color="#FE2C55");
   toast("Recording… release to send");
 }
 function stopVoiceRec(){
-  if(mediaRec && mediaRec.state!=="inactive"){
+  if(mediaRec && mediaRec.state==="recording"){
+    try{ mediaRec.requestData(); }catch(e){}
+    try{ mediaRec.stop(); }catch(e){}
+  } else if(mediaRec && mediaRec.state!=="inactive"){
     try{ mediaRec.stop(); }catch(e){}
   }
-  mediaRec=null;
 }
+function showPermissionHelp(kind){
+  let box=document.getElementById("perm-help");
+  if(!box){
+    box=document.createElement("div"); box.id="perm-help";
+    box.style.cssText="position:fixed;inset:0;background:#000e;z-index:400;display:flex;align-items:center;justify-content:center;padding:20px";
+    document.getElementById("app").appendChild(box);
+  }
+  box.style.display="flex";
+  box.innerHTML=`<div style="background:#161616;border-radius:16px;padding:22px;max-width:340px;width:100%;border:1px solid #FE2C55;text-align:center">
+    <div style="font-size:40px;margin-bottom:10px">🎤📷</div>
+    <h3 style="margin-bottom:8px">Allow permission</h3>
+    <p class="fs12" style="color:#ccc;line-height:1.45;margin-bottom:14px">This app needs <b>${kind||"camera & microphone"}</b> access for Live, voice notes, and upload.<br><br>On APK: App info → Permissions → allow Camera, Microphone, and Files/Photos.<br>Then tap Try again.</p>
+    <button class="btn-pink" onclick="document.getElementById('perm-help').style.display='none';requestLiveMedia()">Allow & Try again</button>
+    <button class="btn-ghost" style="margin-top:8px" onclick="document.getElementById('perm-help').style.display='none'">Close</button>
+  </div>`;
+}
+
 function finishVoiceNote(dataUrl){
   if(recTarget==="cmt"){
     if(!cmtVidId) return;
@@ -1305,8 +1845,195 @@ function finishVoiceNote(dataUrl){
   recTarget=null; recChunks=[];
 }
 
-/* ========== BOOT ========== */
+
+function addFriend(id){
+  if(id===user.id)return;
+  const fr=L("friends",{}); if(!fr[user.id])fr[user.id]=[];
+  if(fr[user.id].includes(id)) return toast("Already friends");
+  fr[user.id].push(id); S("friends",fr);
+  followUser(id);
+  toast("Friend added");
+}
+function profileMore(id){
+  const u=getU(id); if(!u)return;
+  let m=document.getElementById("prof-more");
+  if(!m){ m=document.createElement("div"); m.id="prof-more";
+    m.style.cssText="position:fixed;inset:0;background:#000c;z-index:260;display:flex;align-items:flex-end;justify-content:center";
+    document.getElementById("app").appendChild(m); }
+  m.style.display="flex";
+  m.innerHTML=`<div style="background:#161616;width:100%;max-width:430px;border-radius:16px 16px 0 0;padding:12px 0">
+    <div class="set-item" onclick="openDM('${id}');document.getElementById('prof-more').style.display='none'"><i data-lucide="message-circle"></i><span>Message</span></div>
+    <div class="set-item" onclick="addFriend('${id}');document.getElementById('prof-more').style.display='none'"><i data-lucide="user-plus"></i><span>Add to contacts / friends</span></div>
+    <div class="set-item" onclick="reportUserId('${id}');document.getElementById('prof-more').style.display='none'"><i data-lucide="flag"></i><span>Report</span></div>
+    <div class="set-item" onclick="blockUser('${id}');document.getElementById('prof-more').style.display='none'"><i data-lucide="ban"></i><span>Block</span></div>
+    <div class="set-item" style="color:#FE2C55" onclick="document.getElementById('prof-more').style.display='none'"><span>Cancel</span></div>
+  </div>`;
+  icons();
+}
+function reportUserId(id){
+  const t=getU(id); if(!t)return;
+  openAdminInput("Report @"+t.username, "Reason", "spam", (reason)=>{
+    const reps=L("reports",[]);
+    reps.unshift({id:"r"+Date.now(), from:user.id, fromName:user.username, targetId:t.id, targetName:t.username, reason:reason||"spam", at:Date.now(), status:"open"});
+    S("reports",reps);
+    const count=reps.filter(r=>r.targetId===t.id&&r.status!=="dismissed").length;
+    if(count>=3 && !t.banned){
+      t.banCount=(t.banCount||0)+1; t.banReason=reason||"Multiple reports";
+      if(t.banCount>=4){ t.banned=true; t.banUntil=null; }
+      else { t.banned=true; t.banUntil=Date.now()+864e5*3; }
+      saveU(t); toast("Report AI action taken");
+    } else toast("Report submitted");
+  });
+}
+function blockUser(id){
+  const bl=L("blocks",{}); if(!bl[user.id])bl[user.id]=[];
+  if(!bl[user.id].includes(id)) bl[user.id].push(id);
+  S("blocks",bl); toast("User blocked");
+}
+function forwardDM(){
+  toast("Select a chat to forward — open Inbox");
+}
+
+/* NFT detail + transfer */
+function openNFTDetail(nftId){
+  const n=NFTS.find(x=>x.id===nftId); if(!n)return;
+  const owned=(user.nfts||[]).includes(nftId);
+  openPage("page-set-detail");
+  document.getElementById("set-detail-title").textContent=n.name;
+  document.getElementById("set-detail-body").innerHTML=`
+    <div class="set-section" style="text-align:center">
+      <div class="art live-nft" style="height:180px;font-size:80px;border-radius:16px;background:radial-gradient(circle,#3a2050,#0a0a12);display:flex;align-items:center;justify-content:center;margin-bottom:12px;position:relative;overflow:hidden">${n.ico}</div>
+      <h3>${esc(n.name)}</h3>
+      <p class="muted fs12">${esc(n.desc)} · ${esc(n.type)}</p>
+      <p class="text-gold fw7" style="margin:10px 0;font-size:18px">🪙 ${fmt(n.price)}</p>
+      ${owned?`
+        <p class="fs12" style="color:#20D5EC;margin-bottom:10px">You own this NFT</p>
+        <input id="nft-transfer-user" placeholder="Transfer to @username" style="width:100%;background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:12px;color:#fff;margin-bottom:8px"/>
+        <button class="btn-pink" onclick="transferNFT('${nftId}')">Transfer NFT</button>
+      `:`<button class="btn-pink" onclick="buyNFT('${nftId}')">Buy NFT</button>`}
+    </div>`;
+  icons();
+}
+function transferNFT(nftId){
+  const uname=(document.getElementById("nft-transfer-user")?.value||"").replace("@","").trim().toLowerCase();
+  if(!uname) return toast("Enter username");
+  const target=getUsers().find(u=>u.username.toLowerCase()===uname);
+  if(!target) return toast("User not found");
+  if(!(user.nfts||[]).includes(nftId)) return toast("You don't own this NFT");
+  user.nfts=user.nfts.filter(x=>x!==nftId); saveU(user);
+  if(!target.nfts) target.nfts=[]; target.nfts.push(nftId); saveU(target);
+  toast("NFT transferred to @"+target.username);
+  showNFT();
+}
+
+/* ===== My videos (delete) ===== */
+function manageMyVideos(){
+  openPage("page-set-detail");
+  document.getElementById("set-detail-title").textContent="My videos";
+  const vids=L("videos",[]).filter(v=>v.userId===user.id);
+  document.getElementById("set-detail-body").innerHTML=`
+    <div class="set-section">
+      <p class="fs12 muted" style="margin-bottom:10px">Delete posts from your account</p>
+      ${vids.length?vids.map(v=>`
+        <div class="report-item" style="display:flex;gap:10px;align-items:center">
+          <div style="width:48px;height:48px;border-radius:8px;background:#1a1a1a;overflow:hidden;flex-shrink:0">
+            ${v.image?`<img src="${v.image}" style="width:100%;height:100%;object-fit:cover"/>`:v.url?`<video src="${v.url}" style="width:100%;height:100%;object-fit:cover"></video>`:`<div style="display:flex;align-items:center;justify-content:center;height:100%">▶</div>`}
+          </div>
+          <div style="flex:1;min-width:0"><div class="fs12" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v.caption||"Post")}</div>
+          <div class="fs11 muted">${fmt(v.views)} views</div></div>
+          <button class="btn-sm btn-follow" style="background:#e11" onclick="deleteMyVideo('${v.id}')">Delete</button>
+        </div>`).join(""):`<p class="muted" style="text-align:center;padding:30px">No videos yet</p>`}
+    </div>`;
+  icons();
+}
+function deleteMyVideo(id){
+  S("videos", L("videos",[]).filter(v=>v.id!==id));
+  toast("Video deleted");
+  manageMyVideos();
+}
+
+let selectedMusic=null;
+async function searchMusic(){
+  openPage("page-set-detail");
+  document.getElementById("set-detail-title").textContent="Add music";
+  document.getElementById("set-detail-body").innerHTML=`
+    <div class="set-section">
+      <input id="music-q" placeholder="Search songs..." style="width:100%;background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:12px;color:#fff;margin-bottom:10px"/>
+      <button class="btn-pink" onclick="doMusicSearch()">Search</button>
+      <div id="music-results" style="margin-top:14px"></div>
+    </div>`;
+  icons();
+}
+async function doMusicSearch(){
+  const q=val("music-q"); if(!q) return toast("Type a song name");
+  const box=document.getElementById("music-results");
+  box.innerHTML=`<p class="muted fs12">Searching…</p>`;
+  try{
+    const r=await fetch("https://itunes.apple.com/search?term="+encodeURIComponent(q)+"&media=music&limit=20");
+    const data=await r.json();
+    const results=data.results||[];
+    if(!results.length){ box.innerHTML=`<p class="muted">No songs found</p>`; return; }
+    window._musicResults=results;
+    box.innerHTML=results.map((s,i)=>`
+      <div class="report-item" style="display:flex;gap:10px;align-items:center">
+        <img src="${s.artworkUrl60||""}" style="width:48px;height:48px;border-radius:8px"/>
+        <div style="flex:1;min-width:0"><div class="fs12 fw7">${esc(s.trackName||"")}</div>
+        <div class="fs11 muted">${esc(s.artistName||"")}</div></div>
+        <button class="btn-sm btn-follow" onclick="pickMusicIdx(${i})">Use</button>
+      </div>`).join("");
+  }catch(e){
+    box.innerHTML=`<p class="muted">Search failed — check internet</p>`;
+  }
+}
+function pickMusicIdx(i){
+  const s=(window._musicResults||[])[i];
+  if(!s)return;
+  selectedMusic={name:s.trackName, artist:s.artistName, preview:s.previewUrl};
+  toast("Music: "+s.trackName);
+  showCreate();
+}
+
+
+/* ===== Dark / Light mode ===== */
+function applyTheme(){
+  const mode = localStorage.getItem("sl_theme") || "dark";
+  document.documentElement.setAttribute("data-theme", mode);
+  document.body && document.body.setAttribute("data-theme", mode);
+  const app=document.getElementById("app");
+  if(app) app.setAttribute("data-theme", mode);
+}
+function toggleTheme(){
+  const cur = localStorage.getItem("sl_theme") || "dark";
+  const next = cur==="dark" ? "light" : "dark";
+  localStorage.setItem("sl_theme", next);
+  applyTheme();
+  toast(next==="light" ? "Light mode" : "Dark mode");
+  try{ showSettings(); }catch(e){}
+}
+function isLight(){ return (localStorage.getItem("sl_theme")||"dark")==="light"; }
+
 document.addEventListener("DOMContentLoaded",()=>{
+  applyTheme();
+  // Queen_Bella auto-post every 30 minutes
+  setInterval(()=>{ try{ queenAutoPost(); }catch(e){} }, 30*60*1000);
+  // first queen post after 5s if none
+  setTimeout(()=>{ try{
+    const vids=L("videos",[]);
+    if(!vids.some(v=>v.username==="Queen_Bella")) queenAutoPost();
+  }catch(e){} }, 5000);
+  // one-time: clear old seeded owner videos so admin starts empty
+  if(!localStorage.getItem("sl_v2_cleared")){
+    try{
+      const vids=JSON.parse(localStorage.getItem("sl_videos")||"[]");
+      const users=JSON.parse(localStorage.getItem("sl_users")||"[]");
+      const ownerIds=users.filter(u=>u.role==="owner").map(u=>u.id);
+      const cleaned=vids.filter(v=>!ownerIds.includes(v.userId) || v.url || v.image);
+      // remove empty owner placeholder videos
+      const cleaned2=vids.filter(v=>!(!v.url && !v.image && ownerIds.includes(v.userId)));
+      localStorage.setItem("sl_videos", JSON.stringify(cleaned2));
+    }catch(e){}
+    localStorage.setItem("sl_v2_cleared","1");
+  }
   seed();
   icons();
   setTimeout(()=>{

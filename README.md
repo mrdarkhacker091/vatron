@@ -1,32 +1,20 @@
 # Satron Lite
 
-TikTok-style social website — Watch, Create, Live, Earn.
+## Deploy on Vercel (required for email codes)
 
-## Open / Deploy
-- Open `index.html` in a browser, **or**
-- Deploy folder to Vercel / Netlify / any static host
+1. Upload this folder to Vercel
+2. Build installs nodemailer automatically
+3. Use the HTTPS URL
 
-No environment variables required.
+## Email verification (admin)
 
-## Owners (admin)
-| Email | Password |
-|-------|----------|
-| emmytech633@gmail.com | admin123 |
-| ysarahdominic@gmail.com | admin123 |
+1. Login as owner → Admin Panel
+2. Enter **Gmail** + **Google App Password**
+3. Save Email → READY
+4. New users get a real 6-digit code by email on signup
 
-Owners: 500M followers, 900B likes, Admin Panel, auto views 20K+.
+App password: Google Account → Security → 2-Step Verification → App passwords
 
-## Features
-- For You / Following / Explore feed
-- Create video, Go Live (1K+ followers), Status
-- Coins & Stars (buy → owner DM)
-- 50+ live gifts with animation (Lion, World, Dragon…)
-- NFT marketplace (animated / shining)
-- Profile, follow, verify at 5K followers (blue badge)
-- Private chat + gifts in chat
-- Report AI (3 reports → auto ban, 4th → permanent)
-- Admin: users, bans, gift coins, boost, auto views, reports
-- Lucide icons, dark TikTok-style UI
-
-## Demo login
-Register any account, or use an owner email above.
+## Owners
+- emmytech633@gmail.com / admin123
+- ysarahdominic@gmail.com / admin123
