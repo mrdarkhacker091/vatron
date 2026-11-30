@@ -1,7 +1,34 @@
 /* Satron Lite — TikTok-style social app */
 const OWNERS = ["emmytech633@gmail.com","ysarahdominic@gmail.com"];
 const L = (k,d) => { try{ const v=localStorage.getItem("sl_"+k); return v?JSON.parse(v):(d!==undefined?d:null);}catch(e){return d;} };
-const S = (k,v) => localStorage.setItem("sl_"+k, JSON.stringify(v));
+const S = (k,v) => {
+  try { localStorage.setItem("sl_"+k, JSON.stringify(v)); return true; }
+  catch(e){
+    // quota full — drop oldest bulky videos and retry once
+    try{
+      if(k==="videos"){
+        let arr = Array.isArray(v)?v.slice():[];
+        // keep last 40, strip huge base64 from oldest
+        arr = arr.slice(0, 40).map((x,i)=>{
+          if(i>15){
+            const c={...x};
+            if(c.url && c.url.length>200000) c.url=null;
+            if(c.image && c.image.length>200000) c.image=null;
+            return c;
+          }
+          return x;
+        });
+        localStorage.setItem("sl_"+k, JSON.stringify(arr));
+        return true;
+      }
+      // free space: trim videos list
+      const vids=JSON.parse(localStorage.getItem("sl_videos")||"[]");
+      localStorage.setItem("sl_videos", JSON.stringify(vids.slice(0,20)));
+      localStorage.setItem("sl_"+k, JSON.stringify(v));
+      return true;
+    }catch(e2){ console.error(e2); return false; }
+  }
+};
 const uid = () => "u"+Date.now()+Math.random().toString(36).slice(2,7);
 const toast = (m) => { const t=document.getElementById("toast"); t.textContent=m; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2500); };
 const val = (id) => (document.getElementById(id)?.value||"").trim();
@@ -424,9 +451,10 @@ function renderFeed(tab="foryou"){
     const followed = isFollowing(v.userId) || v.userId===user.id;
     const isLiked = liked.includes(v.id);
     const isSaved = saved.includes(v.id);
-    return `<div class="vcard" data-id="${v.id}" oncontextmenu="event.preventDefault();longPressMenu('${v.id}',event)" ontouchstart="startLP('${v.id}',event)" ontouchend="cancelLP()" ontouchmove="cancelLP()">
-      <div class="vbg">${media}</div>
-      <div class="v-side">
+    const musicUrl = v.musicUrl || "";
+    return `<div class="vcard" data-id="${v.id}" data-music="${esc(musicUrl)}" oncontextmenu="event.preventDefault();longPressMenu('${v.id}',event)" ontouchstart="startLP('${v.id}',event)" ontouchend="cancelLP()" ontouchmove="cancelLP()">
+      <div class="vbg" onclick="toggleCardPlay(event,'${v.id}')">${media}</div>
+      <div class="v-side" onclick="event.stopPropagation()">
         <div class="v-act" onclick="openProfile('${v.userId}')">
           <div style="position:relative">
             <img class="av" src="${v.avatar||u.avatar}" onerror="this.src='https://i.pravatar.cc/80?u=${v.userId}'"/>
@@ -453,6 +481,39 @@ function renderFeed(tab="foryou"){
   }).join("");
   icons();
   setupFeedPlay();
+}
+
+let feedMusicAudio=null;
+function stopFeedMusic(){
+  if(feedMusicAudio){ try{feedMusicAudio.pause(); feedMusicAudio.currentTime=0;}catch(e){} feedMusicAudio=null; }
+}
+function playCardMusic(card){
+  stopFeedMusic();
+  const url=card?.dataset?.music;
+  if(!url) return;
+  try{
+    feedMusicAudio=new Audio(url);
+    feedMusicAudio.loop=true;
+    feedMusicAudio.volume=1;
+    feedMusicAudio.play().catch(()=>{});
+  }catch(e){}
+}
+function toggleCardPlay(e, id){
+  // ignore if clicking side actions
+  if(e.target.closest(".v-side")||e.target.closest(".v-act")) return;
+  const card=document.querySelector(`.vcard[data-id="${id}"]`);
+  if(!card) return;
+  const vid=card.querySelector("video");
+  if(vid){
+    if(vid.paused){ vid.play().catch(()=>{}); playCardMusic(card); }
+    else { vid.pause(); stopFeedMusic(); }
+    return;
+  }
+  // image post — toggle music only
+  if(card.dataset.music){
+    if(feedMusicAudio && !feedMusicAudio.paused){ stopFeedMusic(); }
+    else playCardMusic(card);
+  }
 }
 
 let lpTimer=null, lpId=null;
@@ -521,16 +582,24 @@ function reportVid(id){
 
 function setupFeedPlay(){
   const feed=document.getElementById("feed");
+  if(!feed) return;
   const cards=[...feed.querySelectorAll(".vcard")];
   const io=new IntersectionObserver(entries=>{
     entries.forEach(e=>{
       const vid=e.target.querySelector("video");
       if(e.isIntersecting){
         if(vid){ vid.muted=false; vid.volume=1; vid.play().catch(()=>{ vid.muted=true; vid.play().catch(()=>{}); }); }
+        playCardMusic(e.target);
         e.target.dataset.viewed="1"; bumpViews(e.target.dataset.id);
-      } else if(vid){vid.pause();}
+      } else {
+        if(vid) vid.pause();
+        // stop music only if this card was playing it
+        if(feedMusicAudio && e.target.dataset.music && feedMusicAudio.src.includes(e.target.dataset.music.slice(-20))){
+          stopFeedMusic();
+        }
+      }
     });
-  },{threshold:0.6});
+  },{threshold:0.55});
   cards.forEach(c=>io.observe(c));
 }
 
@@ -542,6 +611,7 @@ function bumpViews(id){
 function likeVid(id){
   const vids=L("videos",[]); const v=vids.find(x=>x.id===id); if(!v)return;
   let liked=myLikes();
+  const card=document.querySelector(`.vcard[data-id="${id}"]`);
   if(liked.includes(id)){
     liked=liked.filter(x=>x!==id); v.likes=Math.max(0,(v.likes||1)-1);
   } else {
@@ -549,15 +619,46 @@ function likeVid(id){
     const u=getU(v.userId); if(u){u.likes=(u.likes||0)+1;saveU(u);}
   }
   S("likes_"+user.id, liked); S("videos",vids);
-  renderFeed();
+  // update UI in place — do NOT restart video
+  if(card){
+    const act=card.querySelectorAll(".v-act")[1];
+    if(act){
+      const on=liked.includes(id);
+      act.classList.toggle("liked", on);
+      const ic=act.querySelector("i,svg");
+      const sp=act.querySelector("span");
+      if(sp) sp.textContent=fmt(v.likes);
+      if(on){ act.style.color="#FE2C55"; if(sp)sp.style.color="#FE2C55"; }
+      else { act.style.color=""; if(sp)sp.style.color=""; }
+      icons();
+    }
+  }
 }
-function shareVid(id){ const vids=L("videos",[]); const v=vids.find(x=>x.id===id); if(v){v.shares=(v.shares||0)+1;S("videos",vids);} toast("Shared!"); try{ navigator.share?.({title:"Satron Lite",text:v?.caption||"Check this out"});}catch(e){} }
+function shareVid(id){
+  const vids=L("videos",[]); const v=vids.find(x=>x.id===id);
+  if(v){v.shares=(v.shares||0)+1;S("videos",vids);
+    const card=document.querySelector(`.vcard[data-id="${id}"]`);
+    const acts=card?.querySelectorAll(".v-act");
+    if(acts&&acts[3]){ const sp=acts[3].querySelector("span"); if(sp)sp.textContent=fmt(v.shares); }
+  }
+  toast("Shared!");
+  try{ navigator.share?.({title:"Satron Lite",text:v?.caption||"Check this out"});}catch(e){}
+}
 function saveVid(id){
   const vids=L("videos",[]); const v=vids.find(x=>x.id===id); if(!v)return;
   let saved=mySaves();
   if(saved.includes(id)){ saved=saved.filter(x=>x!==id); v.saves=Math.max(0,(v.saves||1)-1); toast("Removed from saved"); }
   else { saved.push(id); v.saves=(v.saves||0)+1; toast("Saved · Satron Lite · @"+v.username); }
-  S("saves_"+user.id, saved); S("videos",vids); renderFeed();
+  S("saves_"+user.id, saved); S("videos",vids);
+  const card=document.querySelector(`.vcard[data-id="${id}"]`);
+  if(card){
+    const acts=card.querySelectorAll(".v-act");
+    const act=acts[4];
+    if(act){
+      act.classList.toggle("saved", saved.includes(id));
+      const sp=act.querySelector("span"); if(sp) sp.textContent=fmt(v.saves);
+    }
+  }
 }
 
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));}
@@ -1103,44 +1204,64 @@ function onCreateFile(e){
   r.readAsDataURL(f);
 }
 function postVideo(){
-  const cap=val("cr-cap")||"New post on Satron Lite";
-  if(!createFileData && !cap) return toast("Add a photo, video, or text");
-  // Everyone starts at 0. Owners / autoViews users grow after posting.
-  const owner=isOwner(user);
-  const auto = owner || !!user.autoViews;
-  const v={
-    id:"v"+Date.now(), userId:user.id, username:user.username, avatar:user.avatar, verified:isVerified(user),
-    caption:cap, sound: selectedMusic ? ((selectedMusic.name||"Song")+" - "+(selectedMusic.artist||"")) : ("original sound - "+user.username),
-    url:createFileType==="video"?createFileData:null,
-    image:createFileType==="image"?createFileData:null,
-    mediaType:createFileData?(createFileType||"image"):"text",
-    views: 0,
-    likes: 0,
-    comments: 0,
-    shares: 0,
-    saves: 0,
-    createdAt:Date.now(),
-    autoGrow: auto,
-    slowGrow: !auto
-  };
-  // Owner posts: seed a few comments after a short delay (not instant wall of fake)
-  if(auto){
-    setTimeout(()=>{
-      const cm=L("comments",{}); if(!cm[v.id]) cm[v.id]=[];
-      const n=FAKE_NAMES[Math.random()*FAKE_NAMES.length|0];
-      cm[v.id].push({user:n,text:FAKE_COMMENTS[Math.random()*FAKE_COMMENTS.length|0],at:Date.now(),avatar:"https://i.pravatar.cc/80?u="+n});
-      S("comments",cm);
-      const vids=L("videos",[]); const vv=vids.find(x=>x.id===v.id); if(vv){vv.comments=(vv.comments||0)+1;S("videos",vids);}
-    }, 8000);
+  try{
+    const cap=val("cr-cap")||"New post on Satron Lite";
+    if(!createFileData && !cap) return toast("Add a photo, video, or text");
+    // Limit huge files so posting keeps working
+    if(createFileData && createFileData.length > 4.5e6){
+      return toast("File too large for device storage — use a shorter video or smaller image");
+    }
+    const owner=isOwner(user);
+    const auto = owner || !!user.autoViews;
+    const v={
+      id:"v"+Date.now()+Math.random().toString(36).slice(2,6),
+      userId:user.id, username:user.username, avatar:user.avatar, verified:isVerified(user),
+      caption:cap,
+      sound: selectedMusic ? ((selectedMusic.name||"Song")+" - "+(selectedMusic.artist||"")) : ("original sound - "+user.username),
+      musicUrl: selectedMusic?.preview || null,
+      url:createFileType==="video"?createFileData:null,
+      image:createFileType==="image"?createFileData:null,
+      mediaType:createFileData?(createFileType||"image"):"text",
+      views: 0, likes: 0, comments: 0, shares: 0, saves: 0,
+      createdAt:Date.now(),
+      autoGrow: auto,
+      slowGrow: !auto
+    };
+    if(auto){
+      setTimeout(()=>{
+        try{
+          const cm=L("comments",{}); if(!cm[v.id]) cm[v.id]=[];
+          const n=FAKE_NAMES[Math.random()*FAKE_NAMES.length|0];
+          cm[v.id].push({user:n,text:FAKE_COMMENTS[Math.random()*FAKE_COMMENTS.length|0],at:Date.now(),avatar:"https://i.pravatar.cc/80?u="+n});
+          S("comments",cm);
+          const vids=L("videos",[]); const vv=vids.find(x=>x.id===v.id); if(vv){vv.comments=(vv.comments||0)+1;S("videos",vids);}
+        }catch(e){}
+      }, 8000);
+    }
+    let vids=L("videos",[])||[];
+    vids.unshift(v);
+    // keep storage healthy
+    if(vids.length>60) vids=vids.slice(0,60);
+    const ok=S("videos",vids);
+    if(!ok){
+      // retry without base64 media on oldest
+      vids=vids.map((x,i)=> i>5 ? {...x, url: x.url&&x.url.length>50000?null:x.url, image:x.image&&x.image.length>50000?null:x.image} : x);
+      if(!S("videos",vids)) return toast("Storage full — delete old posts in My videos");
+    }
+    createFileData=null; createFileType=null; selectedMusic=null;
+    document.getElementById("cr-preview-wrap")?.classList.add("hidden");
+    document.getElementById("cr-zone")?.classList.remove("hidden");
+    const cf=document.getElementById("cr-file"); if(cf) cf.value="";
+    const capEl=document.getElementById("cr-cap"); if(capEl) capEl.value="";
+    const pvid=document.getElementById("cr-preview-vid"); if(pvid){pvid.removeAttribute("src"); pvid.load?.();}
+    const pimg=document.getElementById("cr-preview-img"); if(pimg) pimg.removeAttribute("src");
+    toast("Posted!");
+    goHome();
+    try{ renderFeed(); }catch(e){}
+  }catch(err){
+    console.error(err);
+    toast("Post failed — try a smaller file");
   }
-  const vids=L("videos",[]); vids.unshift(v); S("videos",vids);
-  createFileData=null; createFileType=null; selectedMusic=null;
-  // reset preview UI
-  document.getElementById("cr-preview-wrap")?.classList.add("hidden");
-  document.getElementById("cr-zone")?.classList.remove("hidden");
-  const cf=document.getElementById("cr-file"); if(cf) cf.value="";
-  document.getElementById("cr-cap") && (document.getElementById("cr-cap").value="");
-  toast("Posted!"); goHome();
 }
 
 /* ========== SETTINGS ========== */
@@ -1532,29 +1653,45 @@ function dismissReport(rid){
 }
 function showUsers(){
   openPage("page-users");
+  const all=getUsers()||[];
   const reviews=L("banReviews",[]).filter(r=>r.status==="pending");
-  let html="";
+  let html=`<p class="fs12 muted" style="margin-bottom:8px">All users · ${all.length}</p>
+    <input id="admin-user-q" placeholder="Search username or email..." oninput="filterAdminUsers()" style="width:100%;background:#0a0a0a;border:1px solid #333;border-radius:10px;padding:10px;color:#fff;margin-bottom:12px"/>
+    <div id="admin-user-list">`;
   if(reviews.length){
     html+=`<p class="fs12 text-pink" style="margin-bottom:8px">Ban review requests</p>`;
     html+=reviews.map(r=>`<div class="report-item"><b>@${esc(r.username)}</b> requested review
       <div class="row"><button class="btn-sm btn-follow" onclick="approveReview('${r.id}')">Unban</button>
       <button class="btn-sm btn-out" onclick="denyReview('${r.id}')">Deny</button></div></div>`).join("");
   }
-  html+=getUsers().map(u=>`
-    <div class="report-item" style="background:#121212;border-color:#2a2a2a">
-      <div class="flex items-center gap8">
-        <img src="${u.avatar}" style="width:40px;height:40px;border-radius:50%" onerror="this.src='https://i.pravatar.cc/40?u=${u.id}'"/>
+  html+=all.map(u=>adminUserRow(u)).join("") || `<p class="muted" style="text-align:center;padding:24px">No users yet</p>`;
+  html+=`</div>`;
+  const body=document.getElementById("users-body");
+  if(body) body.innerHTML=html;
+  icons();
+}
+function adminUserRow(u){
+  return `<div class="report-item admin-user-row" data-q="${esc((u.username||"")+" "+(u.email||"")+" "+(u.fullName||"")).toLowerCase()}" style="background:#121212;border-color:#2a2a2a">
+      <div class="flex items-center gap8" onclick="openProfile('${u.id}')" style="cursor:pointer">
+        <img src="${u.avatar||""}" style="width:40px;height:40px;border-radius:50%;object-fit:cover" onerror="this.src='https://i.pravatar.cc/40?u=${u.id}'"/>
         <div><b>@${esc(u.username)}</b> ${isOwner(u)?"👑":""} ${u.banned?'<span class="text-pink">BANNED</span>':""}<br>
-        <span class="fs11 muted">${fmt(u.followers)} followers · 🪙 ${fmt(u.coins)} · ${u.autoViews?"AUTO-VIEWS ON":""}</span></div>
+        <span class="fs11 muted">${esc(u.email||"")} · ${fmt(u.followers)} followers · 🪙 ${fmt(u.coins)} ${u.autoViews?"· AUTO":""}</span></div>
       </div>
-      <div class="row" style="flex-wrap:wrap;gap:6px">
-        <button class="btn-sm btn-out" onclick="adminGift('${u.id}')">+Coins</button>
-        <button class="btn-sm btn-out" onclick="adminBoost('${u.id}')">Boost</button>
-        <button class="btn-sm btn-out" onclick="toggleUserAuto('${u.id}')">${u.autoViews?"Auto OFF":"Auto ON"}</button>
-        <button class="btn-sm btn-follow" style="background:${u.banned?"#333":"#e11"}" onclick="adminBan('${u.id}')">${u.banned?"Unban":"Ban"}</button>
+      <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:8px">
+        <button class="btn-sm btn-out" onclick="event.stopPropagation();openProfile('${u.id}')">Profile</button>
+        <button class="btn-sm btn-out" onclick="event.stopPropagation();adminGift('${u.id}')">+Coins</button>
+        <button class="btn-sm btn-out" onclick="event.stopPropagation();adminBoost('${u.id}')">Boost</button>
+        <button class="btn-sm btn-out" onclick="event.stopPropagation();toggleUserAuto('${u.id}')">${u.autoViews?"Auto OFF":"Auto ON"}</button>
+        <button class="btn-sm btn-follow" style="background:${u.banned?"#333":"#e11"}" onclick="event.stopPropagation();adminBan('${u.id}')">${u.banned?"Unban":"Ban"}</button>
       </div>
-    </div>`).join("");
-  document.getElementById("users-body").innerHTML=html;
+    </div>`;
+}
+function filterAdminUsers(){
+  const q=(document.getElementById("admin-user-q")?.value||"").toLowerCase().trim();
+  document.querySelectorAll(".admin-user-row").forEach(el=>{
+    const hay=el.getAttribute("data-q")||"";
+    el.style.display = !q || hay.includes(q) ? "" : "none";
+  });
 }
 function approveReview(id){
   const reviews=L("banReviews",[]); const r=reviews.find(x=>x.id===id); if(!r)return;
@@ -1819,13 +1956,32 @@ function showPermissionHelp(kind){
     document.getElementById("app").appendChild(box);
   }
   box.style.display="flex";
+  const k=(kind||"camera & microphone").toLowerCase();
   box.innerHTML=`<div style="background:#161616;border-radius:16px;padding:22px;max-width:340px;width:100%;border:1px solid #FE2C55;text-align:center">
-    <div style="font-size:40px;margin-bottom:10px">🎤📷</div>
-    <h3 style="margin-bottom:8px">Allow permission</h3>
-    <p class="fs12" style="color:#ccc;line-height:1.45;margin-bottom:14px">This app needs <b>${kind||"camera & microphone"}</b> access for Live, voice notes, and upload.<br><br>On APK: App info → Permissions → allow Camera, Microphone, and Files/Photos.<br>Then tap Try again.</p>
-    <button class="btn-pink" onclick="document.getElementById('perm-help').style.display='none';requestLiveMedia()">Allow & Try again</button>
-    <button class="btn-ghost" style="margin-top:8px" onclick="document.getElementById('perm-help').style.display='none'">Close</button>
+    <div style="font-size:40px;margin-bottom:10px">🔐</div>
+    <h3 style="margin-bottom:8px">Allow access</h3>
+    <p class="fs12" style="color:#ccc;line-height:1.45;margin-bottom:14px">Tap a button below. Your phone will ask for permission — choose <b>Allow</b>.</p>
+    <button class="btn-pink" style="margin-bottom:8px" onclick="inAppAllow('mic')">Allow Microphone</button>
+    <button class="btn-pink" style="margin-bottom:8px" onclick="inAppAllow('camera')">Allow Camera</button>
+    <button class="btn-pink" style="margin-bottom:8px" onclick="inAppAllow('both')">Allow Camera + Mic (Live)</button>
+    <button class="btn-ghost" style="margin-top:4px" onclick="document.getElementById('perm-help').style.display='none'">Close</button>
   </div>`;
+}
+async function inAppAllow(type){
+  try{
+    const constraints = type==="mic" ? {audio:true,video:false}
+      : type==="camera" ? {audio:false,video:true}
+      : {audio:true,video:true};
+    const stream = await navigator.mediaDevices.getUserMedia(constraints);
+    stream.getTracks().forEach(tr=>tr.stop());
+    document.getElementById("perm-help").style.display="none";
+    toast("Permission allowed ✓");
+    if(type==="both" || type==="camera"){
+      try{ requestLiveMedia(); }catch(e){}
+    }
+  }catch(e){
+    toast("Permission denied — enable in phone Settings → Apps → Satron → Permissions");
+  }
 }
 
 function finishVoiceNote(dataUrl){
@@ -1979,17 +2135,29 @@ async function doMusicSearch(){
         <img src="${s.artworkUrl60||""}" style="width:48px;height:48px;border-radius:8px"/>
         <div style="flex:1;min-width:0"><div class="fs12 fw7">${esc(s.trackName||"")}</div>
         <div class="fs11 muted">${esc(s.artistName||"")}</div></div>
+        <button class="btn-sm btn-out" onclick="previewMusicIdx(${i})">Play</button>
         <button class="btn-sm btn-follow" onclick="pickMusicIdx(${i})">Use</button>
       </div>`).join("");
   }catch(e){
     box.innerHTML=`<p class="muted">Search failed — check internet</p>`;
   }
 }
+let musicPreviewAudio=null;
+function previewMusicIdx(i){
+  const s=(window._musicResults||[])[i];
+  if(!s||!s.previewUrl) return toast("No preview for this track");
+  try{
+    if(musicPreviewAudio){ musicPreviewAudio.pause(); musicPreviewAudio=null; }
+    musicPreviewAudio=new Audio(s.previewUrl);
+    musicPreviewAudio.play().then(()=>toast("Playing preview…")).catch(()=>toast("Tap again to play"));
+  }catch(e){ toast("Cannot play preview"); }
+}
 function pickMusicIdx(i){
   const s=(window._musicResults||[])[i];
   if(!s)return;
+  if(musicPreviewAudio){ try{musicPreviewAudio.pause();}catch(e){} musicPreviewAudio=null; }
   selectedMusic={name:s.trackName, artist:s.artistName, preview:s.previewUrl};
-  toast("Music: "+s.trackName);
+  toast("Music selected: "+s.trackName);
   showCreate();
 }
 
